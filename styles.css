@@ -122,7 +122,7 @@ main { padding-top: 32px; padding-bottom: 40px; }
 .legend b { font-weight: 700; }
 .open-fill { background: repeating-linear-gradient(45deg, #9fb0a7 0 2px, #e2e8e4 2px 6px); }
 
-#curve { margin-top: 8px; padding: 14px 16px 10px; }
+#curve { margin-top: 30px; padding: 14px 16px 10px; }
 #curve svg { display: block; width: 100%; overflow: visible; }
 svg text { font-family: inherit; font-size: 14px; fill: var(--ink); }
 svg .soft { fill: var(--ink-2); }
@@ -138,9 +138,9 @@ svg .halo { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke
 .why h3 { font-size: .9375rem; }
 .scroll { overflow-x: auto; margin-top: 8px; }
 table { border-collapse: collapse; background: var(--sheet); width: 100%; font-variant-numeric: tabular-nums; }
-th, td { padding: 11px 14px; text-align: right; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th, td { padding: 11px 10px; text-align: right; border-bottom: 1px solid var(--line); vertical-align: middle; }
 th { font-weight: 500; }
-thead th { color: var(--ink-2); font-size: .9375rem; }
+thead th { color: var(--ink-2); font-size: .9375rem; white-space: nowrap; }
 th:first-child, td:first-child, th.bar-col { text-align: left; }
 th small { display: block; color: var(--ink-2); font-weight: 400; font-size: .875rem; }
 .strong { font-weight: 700; }
@@ -270,7 +270,8 @@ main .chips li button:hover { background: var(--track); color: var(--ink); }
   .top ul { gap: 22px; }
   .panel { padding: 16px 14px; }
   th, td { padding: 7px 8px; font-size: .9375rem; }
-  thead th { font-size: .8125rem; }
+  thead th { font-size: .8125rem; white-space: normal; }
+  #curve { margin-top: 0; }
   .bar-col, #roles tr > :nth-child(3) { display: none; }
   #roles :is(th, td), #ending :is(th, td) { padding-top: 11px; padding-bottom: 11px; }
   #ways :is(th, td) { border-left: 0; border-right: 0; }
