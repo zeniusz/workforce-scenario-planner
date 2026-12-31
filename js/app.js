@@ -178,8 +178,8 @@ function drawShortfall() {
   const ending = endingWork();
   const people = ending.reduce((sum, job) => sum + job.people, 0);
   $("ending-title").textContent = people
-    ? `${count(people, "candidate")} whose work is ending`
-    : "No candidates: nobody's work is ending here";
+    ? `${count(people, "person", "people")} who will need a new role`
+    : "Nobody here will need a new role";
   const shown = ending.slice(0, 7), rest = ending.slice(7);
   const line = (name, sites, n) => el("tr", {}, el("th", { scope: "row" }, name), el("td", {}, sites), el("td.strong", {}, n));
   $("ending").replaceChildren(...(people ? [el("table", {},

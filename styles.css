@@ -232,9 +232,16 @@ main .chips li button:hover { background: var(--track); color: var(--ink); }
   /* Only the tabs stay in view */
   .top { display: contents; }
   .top nav { position: sticky; top: 0; z-index: 10; }
-  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  /* Two rows: business and countries, then the three numbers */
+  .controls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px 10px; }
+  .controls > * { grid-column: span 2; }
+  .controls > .half { grid-column: span 3; order: -1; }
+  .unit input, .unit.wide input { flex: 1; min-width: 0; width: 0; }
+  .unit { gap: 5px; }
+  .field { grid-template-columns: minmax(0, 1fr); }
+  #country-names { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pop > summary::after { margin-left: auto; flex: none; }
   .controls > label, .field, .controls select { min-width: 0; width: 100%; }
-  .field { grid-column: 1 / -1; }
   .sheet { left: 16px; right: 16px; width: auto; }
   .top ul { gap: 28px; }
   .panel { padding: 16px 14px; }
