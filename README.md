@@ -29,10 +29,10 @@ The scenario at the top is one sentence: "Automation grows 15% in 24 months with
 - **Missing people:** the gap for each job, and who will need a new role in the same countries.
 - **Options:** hiring only, retraining only and a combination, side by side. Drag the budget line to try another budget.
 - **Plan:** who fills which role, by when and at what cost. Open a line for the reasons, or mark a role as urgent.
-- **Ask about the plan:** "What if we get 6 more months?" or "Why are no controls developers filled?" The answer is calculated from the plan.
+- **Ask about the plan:** "What if we get 6 more months?" or "Why are no controls developers filled?" The answer is calculated from the plan, and a "what if" can be applied with one click.
 - **New role:** describe a job nobody has yet, or paste a job ad. See the skills it needs and who comes close.
 - **Type it instead:** write "Hydrogen grows 20% in Germany with €1 million" and the app sets the controls. You can undo it.
-- **Share:** a ready-made message with the main numbers and a link that opens the same plan, including added roles. Open it in your email app, copy it, or save a two-page PDF.
+- **Share:** a ready-made message with the main numbers and a link that opens the same plan, including added roles. Open it in your email app, copy it, or save a two-page PDF. The app sends nothing itself.
 
 ## Where the AI fits
 
@@ -86,7 +86,7 @@ python -m http.server 8000
 
 Then open http://localhost:8000.
 
-Tests also need [Node.js](https://nodejs.org/):
+Tests also need [Node.js](https://nodejs.org/) and Chrome or Edge:
 
 ```bash
 pip install -r requirements-dev.txt
@@ -107,7 +107,7 @@ python tests/eval_reading.py
 | Skills found in 8 new job ads | 28 of 34 expected skills; 38 of the 40 skills listed make sense |
 | 25 typed scenarios | 20 read fully right on the first try |
 | 30 typed questions about the plan | 23 understood on the first try |
-| App in a real browser | Every view at desktop and phone size, by keyboard, and the PDF |
+| App in a real browser | Every view at desktop and phone size, by keyboard, plus sharing, links and the PDF |
 | Accessibility (axe) | No problems found on desktop or phone |
 
 All test texts were written by the same author as the skill list, so real ones could score lower. Some gaps in the typed scenarios and questions were fixed after that first run, so running the check again gives a higher score.
@@ -119,7 +119,7 @@ All test texts were written by the same author as the skill list, so real ones c
 - **Design:** the scenario reads as a sentence, headings give the answer, details stay closed until you open them, and the plan looks like a production schedule. Green is move, blue is retrain, orange is hire, checked for colour blindness and always with a text label.
 
 ```
-index.html          the page
+index.html          the page (with styles.css)
 js/engine.js        shortfall and planner
 js/skills.js        skills matching and reading job ads
 js/scenario.js      reading typed scenarios
@@ -133,7 +133,7 @@ docs/               screenshots
 
 ## Limits and next steps
 
-**Limits:** costs cover recruiting, training and moving, not salaries. The app plans for teams, holds no names and never scores a person. Text must be in English. The first use of the AI downloads about 23 MB from jsDelivr and Hugging Face.
+**Limits:** costs cover recruiting, training and moving, not salaries. The app plans for teams, holds no names and never scores a person. Text must be in English. An unusual question can be misread and get the answer to a different one. The first use of the AI downloads about 23 MB from jsDelivr and Hugging Face.
 
 **Before real use:** the company's own data, a data protection review and the works council's agreement.
 
