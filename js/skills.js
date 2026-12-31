@@ -15,6 +15,11 @@ const WORD_LIMIT = 1.5;
 const LOWEST_SCORE = 0.3;
 const SHARE_OF_BEST = 0.65;
 const MAX_SKILLS = 6;
+// The same for the lines of a job ad
+const AD_LOWEST = 0.45;
+const AD_PER_PHRASE = 2;
+const AD_SHARE_OF_PHRASE = 0.9;
+const AD_MOST = 10;
 const STOP_WORDS = new Set("a an and the to of for on in with our how who their them that it by at which where new when out into over from".split(" "));
 
 export const words = (text) =>
@@ -89,7 +94,29 @@ export function makeMatcher(vectors, skills) {
       .map((s) => ({ ...s, level: Math.max(1, Math.round((4 * s.score) / best)) }));
   }
 
-  return { credit, fit, skillsIn };
+  // Skills a job ad asks for, in the order of the ad, each with the line it came
+  // from. `vectorsOfLines` holds one vector for each of adPhrases(line).
+  function skillsInAd(lines, vectorsOfLines) {
+    const best = new Map();
+    lines.forEach((line, at) => {
+      adPhrases(line).forEach((phrase, i) => {
+        const asked = words(phrase);
+        const scores = [...vectors].map(([skill, v]) => {
+          let shared = 0;
+          for (const w of skillWords.get(skill)) if (asked.has(w)) shared += 1 / usedBy.get(w);
+          return { skill, line, at, score: similarity(vectorsOfLines[at][i], v) + WORD_CREDIT * Math.min(WORD_LIMIT, shared) };
+        }).sort((x, y) => y.score - x.score);
+        for (const s of scores.slice(0, AD_PER_PHRASE)) {
+          if (s.score >= Math.max(AD_LOWEST, scores[0].score * AD_SHARE_OF_PHRASE) && s.score > (best.get(s.skill)?.score ?? 0)) best.set(s.skill, s);
+        }
+      });
+    });
+    const kept = [...best.values()].sort((x, y) => y.score - x.score).slice(0, AD_MOST);
+    const top = kept[0]?.score;
+    return kept.sort((x, y) => x.at - y.at || y.score - x.score).map((s) => ({ ...s, level: Math.max(2, Math.round((4 * s.score) / top)) }));
+  }
+
+  return { credit, fit, skillsIn, skillsInAd };
 }
 
 // Split a description into phrases, so one long sentence can ask for several skills
@@ -100,6 +127,36 @@ export function phrases(text) {
     .filter((p) => p.length > 3);
   return [...new Set([text.trim(), ...parts])].filter(Boolean).slice(0, 24);
 }
+
+// The lines of a job ad that describe the work: tasks and requirements, without
+// headings, the company's own praise, benefits and how to apply
+const OTHER_PART = /^(what )?(we|you)('ll| will| can)? (offer|get|expect from us|bring you)|^(our |your |the )?(benefits|offer|perks|package)\b|^about (us|the company)|^who we are|^why (us|join|work)|^(how to )?(apply|application|contact|interested)\b/i;
+const WORK_PART = /\b(task|dut(y|ies)|responsib|requirement|qualification|profile|skills|experience|you bring|you will do|your role|the role|the job|what you('ll| will)? (do|need|bring))/i;
+const GENERAL = /\b(team player|communication skills|degree|years of|fluent|good (english|german)|willing(ness)? to travel|flexib\w+|motivat\w+|salary|gross|holiday)\b/i;
+
+export function adLines(text) {
+  const all = [], work = [];
+  let part = "";
+  for (const raw of text.split(/\n+/)) {
+    const line = raw.replace(/^[\s•*·▪–—-]+/, "").trim();
+    if (!line) continue;
+    const heading = !/^\s*[•*·▪–—-]/.test(raw) && line.length < 45 && !/[.!;,]$/.test(line) && line.split(" ").length <= 6;
+    if (heading && OTHER_PART.test(line)) { part = "other"; continue; }
+    if (heading && (WORK_PART.test(line) || line.endsWith(":"))) { part = "work"; continue; }
+    if (part === "other") continue;
+    for (const s of line.split(/(?<=[.!?;])\s+/)) {
+      const sentence = s.replace(/[.;]$/, "");
+      if (sentence.split(" ").length < 2 || GENERAL.test(sentence)) continue;
+      all.push(sentence);
+      if (part === "work") work.push(sentence);
+    }
+  }
+  // Without headings, everything counts
+  return [...new Set(work.length > 1 ? work : all)].slice(0, 40);
+}
+
+// Working "with the maintenance team" is not a skill in maintenance
+export const adPhrases = (line) => phrases(line.replace(/,? ?\b(together |closely )?with (our|the)( \w+){0,2} teams?\b/i, ""));
 
 let embedder;
 

@@ -25,6 +25,13 @@ def open_step(page, name):
 def start(page, address):
     page.goto(address)
     page.wait_for_selector("#countries label", state="attached")
+    open_controls(page)
+
+
+def open_controls(page):
+    """On a phone they are folded until asked for."""
+    if page.locator("#edit-scenario").is_visible() and not page.locator("#growth").is_visible():
+        page.click("#edit-scenario")
 
 
 def short_by(page):
@@ -64,6 +71,7 @@ def check_scenario(page, url):
     assert "filled for" in before
     page.reload()
     page.wait_for_selector("#countries label", state="attached")
+    open_controls(page)
     assert page.inner_text("#plan-title") == before
 
     # Every area works, each table adds up and each plan stays within budget
@@ -99,6 +107,7 @@ def check_keyboard(page, url):
     start(page, url + "#area=automation&in=AT-DE-US")
     page.reload()
     page.wait_for_selector("#countries label", state="attached")
+    open_controls(page)
     for name in ("options", "plan"):
         page.focus(f".top nav a[data-view={name}]")
         page.keyboard.press("Enter")
@@ -192,15 +201,14 @@ def check_new_role(page, url):
     sent = []
     page.on("request", lambda r: sent.append((r.method, r.url, r.post_data or "")))
     start(page, url)
-    open_step(page, "plan")
-    page.click("#add-role")
+    open_step(page, "role")
     page.fill("#description", "Hi")
     page.click("#find")
     assert "short sentence" in page.inner_text("#describe-status")
 
     # Without the model the app says so and carries on
     page.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
-    page.click("text=Robot trainer")
+    page.click("text=Smart valve specialist")
     page.wait_for_selector("#describe-status:has-text('could not be loaded')")
     page.unroute("**/cdn.jsdelivr.net/**")
     page.reload()
@@ -232,7 +240,55 @@ def check_new_role(page, url):
         assert "valve" not in address.lower().split("#")[0] and text[:20] not in address
 
 
-CHECKS = [check_scenario, check_keyboard, check_details, check_report, check_new_role]
+def check_typed(page, url):
+    start(page, url)
+
+    def say(text):
+        if page.locator("#type-it").is_visible():
+            page.click("#type-it")
+        page.fill("#scenario-text", text)
+        page.keyboard.press("Enter")
+        page.wait_for_selector("#set-scenario:not([disabled])", state="attached", timeout=60000)
+        return page.inner_text("#say-status") if page.locator("#say-status").is_visible() else ""
+
+    def controls():
+        return page.input_value("#area"), page.input_value("#growth"), page.input_value("#months"), page.input_value("#budget"), page.inner_text("#country-names")
+
+    before = controls()
+    say("Hydrogen grows 20% in Germany with €1 million")
+    assert controls() == ("hydrogen", "20", "24", "1,000,000", "Germany"), controls()
+    assert page.inner_text("#shortfall-title").startswith("Hydrogen")
+    assert page.locator(".controls .changed").count() == 4
+    page.click("#say-status button")
+    assert controls() == before and page.locator(".controls .changed").count() == 0
+
+    # Limits and gaps are said, not hidden
+    assert "50% is the most" in say("double in 5 years") and "36 months" in page.inner_text("#say-status")
+    assert controls()[1:3] == ("50", "36")
+    assert "Name a business" in say("hello") and controls()[1] == "50"
+
+    # Only an unfamiliar business name needs the AI model, and it says what it chose
+    assert "Hydrogen compression" in say("green energy equipment up 10%"), page.inner_text("#say-status")
+    assert controls()[:2] == ("hydrogen", "10")
+
+
+def check_job_ad(page, url):
+    start(page, url)
+    open_step(page, "role")
+    page.click("#examples button:text-is('A job ad')")
+    page.wait_for_selector("#match .close-job", timeout=60000)
+    skills = page.locator(".sources li").all_inner_texts()
+    ad = page.input_value("#description")
+    assert any("PLC programming" in s for s in skills), skills
+    for quote in page.locator(".sources q").all_text_contents():
+        assert quote in ad, quote
+    assert not any("pension" in s for s in skills)
+    assert page.input_value("#role-name") == "Robot cell engineer"
+    page.click("text=Add to the plan")
+    assert page.locator("#added-box").is_visible() and short_by(page) == 73
+
+
+CHECKS = [check_scenario, check_keyboard, check_details, check_report, check_new_role, check_typed, check_job_ad]
 
 
 def run(job):

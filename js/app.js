@@ -1,16 +1,29 @@
 import { ASSUMPTIONS as assumptions, makePlan, prepare } from "./engine.js";
 import { ROUTES, count, drawCurve, el, euros, filledAt } from "./charts.js";
-import { decodeVectors, embed, makeMatcher, phrases } from "./skills.js";
+import { adLines, adPhrases, decodeVectors, embed, makeMatcher, phrases, similarity } from "./skills.js";
+import { AREA_ABOUT, closestArea, readScenario } from "./scenario.js";
 import { drawReport } from "./report.js";
 
 const $ = (id) => document.getElementById(id);
-const VIEWS = ["shortfall", "options", "plan", "role"]; // describing a new role is part of the plan
+const VIEWS = ["shortfall", "options", "plan", "role"];
 const WAYS = ["mix", "hire", "retrain"];
 
 const EXAMPLES = {
   "Smart valve specialist": "Fits sensors to compressor valves, reads the vibration data and warns customers before a part wears out",
-  "Robot trainer": "Teaches robot arms new tasks on the assembly line and shows operators how to work safely next to them",
-  "Hydrogen approvals lead": "Gets hydrogen compressors approved for explosive areas and writes the safety file for the certification body",
+  "A job ad": `Robot cell engineer (m/f/d)
+
+Your tasks
+- Program robots and PLCs for new assembly cells
+- Choose cameras that check every finished part
+- Start up the cells at our plants in Austria and Germany
+- Train operators and write the manuals
+
+Your profile
+- Knowledge of machine safety rules
+- Good English and willing to travel
+
+We offer
+- Flexible hours and a company pension`,
 };
 
 // How the report lists them: name, unit, shown value = stored value x scale
@@ -94,7 +107,7 @@ function go(next) {
 function render() {
   for (const name of VIEWS) $(`view-${name}`).hidden = name !== view;
   for (const link of document.querySelectorAll(".top nav a")) {
-    if (link.dataset.view === (view === "role" ? "plan" : view)) link.setAttribute("aria-current", "page");
+    if (link.dataset.view === view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   $("tip").hidden = true;
@@ -117,12 +130,10 @@ function update(typingIn) {
 function byRole(gaps, growth) {
   const roles = new Map();
   for (const r of gaps.rows) {
-    const row = roles.get(r.role.id) ?? { role: r.role, today: 0, exact: 0, short: 0, countries: 0, sites: 0 };
+    const row = roles.get(r.role.id) ?? { role: r.role, today: 0, exact: 0, short: 0 };
     row.today += r.today;
     row.exact += r.leavers + r.retirements;
     row.short += r.gap;
-    row.countries++;
-    row.sites += r.sites.size;
     roles.set(r.role.id, row);
   }
   const rows = [...roles.values()];
@@ -148,9 +159,8 @@ function endingWork() {
     if (!state.countries.includes(t.country) || role.area === state.area) continue;
     const ending = Math.floor(Math.min(t.people, (t.endingPerYear * state.months) / 12));
     if (!ending) continue;
-    const job = jobs.get(t.role) ?? { name: role.name, people: 0, sites: new Set() };
+    const job = jobs.get(t.role) ?? { name: role.name, people: 0 };
     job.people += ending;
-    job.sites.add(t.site);
     jobs.set(t.role, job);
   }
   return [...jobs.values()].sort((x, y) => y.people - x.people);
@@ -168,7 +178,7 @@ function drawShortfall() {
   $("roles").replaceChildren(el("table", {},
     el("thead", {}, el("tr", {}, ["Job", "Today", "Leave or retire", "Needed", "Short"].map((h) => el("th", { scope: "col" }, h)), el("th.bar-col", { scope: "col" }, el("span.key", {}, el("i.staying"), "still there "), el("span.key", {}, el("i.open-fill"), "short")))),
     el("tbody", {}, rows.map((r) => el("tr", {},
-      el("th", { scope: "row" }, r.role.name, el("small", {}, r.sites ? `${count(r.sites, "site")} in ${count(r.countries, "country", "countries")}` : "New role")),
+      el("th", { scope: "row" }, r.role.name),
       el("td", {}, r.today), el("td", {}, r.leaving), el("td", {}, r.needed), el("td.strong", {}, r.short),
       el("td.bar-col", {}, el("span.stack", { "aria-hidden": "true" },
         r.staying ? el("i.staying", { style: `width:${(100 * r.staying) / most}%` }) : null,
@@ -180,12 +190,13 @@ function drawShortfall() {
   $("ending-title").textContent = people
     ? `${count(people, "person", "people")} who will need a new role`
     : "Nobody here will need a new role";
-  const shown = ending.slice(0, 7), rest = ending.slice(7);
-  const line = (name, sites, n) => el("tr", {}, el("th", { scope: "row" }, name), el("td", {}, sites), el("td.strong", {}, n));
+  const lines = innerWidth > 700 ? 6 : 3;
+  const shown = ending.slice(0, lines), rest = ending.slice(lines);
+  const line = (name, n) => el("tr", {}, el("th", { scope: "row" }, name), el("td.strong", {}, n));
   $("ending").replaceChildren(...(people ? [el("table", {},
-    el("thead", {}, el("tr", {}, ["Job", "Sites", "People"].map((h) => el("th", { scope: "col" }, h)))),
-    el("tbody", {}, shown.map((job) => line(job.name, job.sites.size, job.people)),
-      rest.length ? line(count(rest.length, "other job"), "", rest.reduce((sum, job) => sum + job.people, 0)) : null))] : []));
+    el("thead", {}, el("tr", {}, ["Job", "People"].map((h) => el("th", { scope: "col" }, h)))),
+    el("tbody", {}, shown.map((job) => line(job.name, job.people)),
+      rest.length ? line(count(rest.length, "other job"), rest.reduce((sum, job) => sum + job.people, 0)) : null))] : []));
 }
 
 // ---- The options ----
@@ -277,10 +288,9 @@ function drawPlan() {
   const focused = document.activeElement?.dataset?.first;
   const tick = state.months > 18 ? 6 : state.months > 8 ? 3 : 1;
   const marks = Array.from({ length: Math.floor(state.months / tick) + 1 }, (_, i) => i * tick);
-  $("groups").style.setProperty("--tick", `${(100 * tick) / state.months}%`);
   $("groups").hidden = !list.length;
   $("groups").replaceChildren(
-    el("div.head", { "aria-hidden": "true" }, el("span", {}, "Who"), el("span", {}, "How"),
+    el("div.head", { "aria-hidden": "true" }, el("span", {}, "Who"),
       el("span.months", {}, marks.map((m) => el("i", { style: `left:${(100 * m) / state.months}%` }, m ? m : "Month 0"))), el("span.cost", {}, "Cost")),
     ...list.map((g) => {
       const box = el("input", { type: "checkbox", "data-first": g.role.id, "aria-label": `${g.role.name} is urgent`, onchange: () => {
@@ -298,6 +308,7 @@ function drawPlan() {
     }),
     strategy.open ? el("p.left", {}, el("b", {}, `${count(strategy.open, "role")} still open.`), ` ${limit(strategy)}`) : "");
   if (focused) $("groups").querySelector(`[data-first="${focused}"]`)?.focus();
+  $("added-box").hidden = !state.extra.length;
   $("added").replaceChildren(...addedRoles());
   drawQuestions(strategy, list);
 }
@@ -355,8 +366,7 @@ function planLine(line, opened) {
   const ready = Math.ceil(line.months - 1e-9);
   const details = el("details.line", { "data-line": line.key }, el("summary", {},
     el("span.who", {}, el("b", {}, line.people), ` ${hire ? "new hire" : data.roles.get(first.team.role).name}${line.people === 1 ? "" : "s"}, ${data.countries.get(line.country).name}`),
-    el("span.how", {}, ROUTES[line.kind].name),
-    el("span.time", {}, el("i", { style: `width:${Math.min(100, (100 * line.months) / state.months)}%;background:${color}` }), el("em", {}, `${ready} ${ready === 1 ? "month" : "months"}`)),
+    el("span.time", {}, el("i", { style: `width:${Math.min(100, (100 * line.months) / state.months)}%;background:${color}` }), el("em", {}, `${ROUTES[line.kind].name}, ${count(ready, "month")}`)),
     el("span.cost", {}, euros(line.cost))));
   const fill = () => {
     if (!details.open || details.children.length > 1) return;
@@ -372,7 +382,7 @@ function planLine(line, opened) {
 function addedRoles() {
   return state.extra.map((x, i) => el("div.added", {},
     `${x.count} × ${x.role.name} in ${inText(x.country)} ${x.count === 1 ? "was" : "were"} added by you.`,
-    el("button.quiet", { type: "button", onclick: () => { state.extra.splice(i, 1); update(); $("add-role").focus(); } }, "Remove")));
+    el("button.quiet", { type: "button", onclick: () => { state.extra.splice(i, 1); update(); $("plan-title").focus(); } }, "Remove")));
 }
 
 const skillName = (id) => data.skills.get(id).name;
@@ -442,7 +452,91 @@ function showScenario(except) {
   set("months", state.months);
   set("budget", state.budget.toLocaleString("en-GB"));
   $("country-names").textContent = state.countries.length > 3 ? count(state.countries.length, "country", "countries") : state.countries.map((c) => data.countries.get(c).name).join(", ");
+  $("scenario-line").textContent = `${areaName()} +${Math.round(state.growth * 100)}%, ${state.months} months, ${euros(state.budget)}`;
   for (const box of $("countries").querySelectorAll("input")) box.checked = state.countries.includes(box.value);
+}
+
+// A scenario typed in words sets the controls, which show how it was understood
+function connectTyped() {
+  const status = $("say-status");
+  const places = { area: $("area").parentElement, growth: $("growth").parentElement, months: $("months").parentElement, budget: $("budget").parentElement, countries: $("country-box") };
+  const clear = () => {
+    status.replaceChildren();
+    for (const place of Object.values(places)) place.classList.remove("changed");
+  };
+  // Changing a control by hand makes the message outdated
+  document.querySelector(".controls").addEventListener("input", (e) => { if (e.target.id !== "scenario-text") clear(); });
+  $("all-countries").addEventListener("click", clear);
+
+  // On a wide screen the text box takes the place of the controls while in use
+  const type = (on) => {
+    $("controls").classList.toggle("typing", on);
+    (on ? $("scenario-text") : $("type-it")).focus();
+  };
+  $("type-it").addEventListener("click", () => { clear(); type(true); });
+  $("say").addEventListener("keydown", (e) => { if (e.key === "Escape" && $("controls").classList.contains("typing")) type(false); });
+  $("cancel-typing").addEventListener("click", () => { clear(); type(false); });
+
+  const apply = (next) => {
+    Object.assign(state, next);
+    drawCountries();
+    update();
+  };
+  $("say").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("scenario-text").value.trim();
+    clear();
+    if (!text) return $("scenario-text").focus();
+    const back = () => { if ($("controls").classList.contains("typing")) type(false); };
+    const before = { area: state.area, growth: state.growth, months: state.months, budget: state.budget, countries: [...state.countries] };
+    const { found: read, notes, left } = readScenario(text, { countries: [...data.countries.values()], state });
+    if (left) {
+      $("set-scenario").disabled = true;
+      status.textContent = "Loading the AI model";
+      try {
+        const ids = Object.keys(AREA_ABOUT);
+        const [typed, ...about] = await embed([left, ...Object.values(AREA_ABOUT)]);
+        read.area = closestArea(typed, Object.fromEntries(ids.map((id, i) => [id, about[i]])), similarity) ?? undefined;
+        if (read.area) notes.push(`“${left}” was read as ${data.areas.find((a) => a.id === read.area).name}.`);
+        else if (Object.values(read).some((v) => v !== undefined)) notes.push(`“${left}” was not understood.`);
+      } catch (error) {
+        console.error(error);
+        notes.push(`“${left}” was not understood: the AI model could not be loaded.`);
+      }
+      $("set-scenario").disabled = false;
+    }
+
+    const next = { area: read.area ?? state.area };
+    const within = (key, low, high, shown) => {
+      if (read[key] === undefined) return;
+      next[key] = clamp(read[key], low, high);
+      if (Math.abs(next[key] - read[key]) > 1e-9) notes.push(shown(next[key] === low ? "least" : "most"));
+    };
+    within("growth", 0, 0.5, () => "50% is the most growth.");
+    within("months", 3, 36, (end) => (end === "least" ? "3 months is the shortest time." : "36 months is the longest time."));
+    within("budget", 0, 20000000, (end) => (end === "least" ? "The budget can't go below zero." : "€20 million is the largest budget."));
+    if (next.growth !== undefined) next.growth = Math.round(next.growth * 100) / 100;
+    if (next.months !== undefined) next.months = Math.round(next.months);
+    if (next.budget !== undefined) next.budget = Math.round(next.budget);
+    const available = countriesOf(next.area).map(([code]) => code);
+    const asked = read.countries ?? state.countries;
+    const kept = available.filter((c) => asked.includes(c));
+    const missing = (read.named ?? []).filter((c) => !available.includes(c));
+    const area = data.areas.find((a) => a.id === next.area).name;
+    if (missing.length && missing.length < 4) notes.push(`${area} has nobody in ${listNames(missing.map(inText))}.`);
+    next.countries = kept.length ? kept : available.slice(0, 3);
+
+    const same = (key) => (key === "countries" ? [...before.countries].sort().join() === [...next.countries].sort().join() : next[key] === undefined || next[key] === before[key]);
+    const changed = Object.keys(places).filter((key) => !same(key));
+    apply(next);
+    if (changed.length) back();
+    for (const key of changed) places[key].classList.add("changed");
+    const understood = Object.keys(places).some((key) => read[key] !== undefined);
+    if (!understood && !notes.length) notes.push("Name a business, a growth rate, a time, a budget or countries.");
+    else if (!changed.length && !notes.length) notes.push("That is already the scenario.");
+    if (changed.length && !notes.length) notes.push("Scenario changed.");
+    status.append(notes.join(" "), changed.length ? el("button.quiet", { type: "button", onclick: () => { clear(); apply(before); ($("type-it").checkVisibility() ? $("type-it") : $("scenario-text")).focus(); } }, "Undo") : "");
+  });
 }
 
 function connectScenario() {
@@ -456,6 +550,13 @@ function connectScenario() {
     update();
   });
   drawCountries();
+  connectTyped();
+  // On a phone the controls stay folded until asked for
+  $("edit-scenario").addEventListener("click", () => {
+    const open = $("controls").classList.toggle("open");
+    $("edit-scenario").setAttribute("aria-expanded", open);
+    $("edit-scenario").querySelector("b").textContent = open ? "Close" : "Change";
+  });
   $("all-countries").addEventListener("click", () => {
     state.countries = countriesOf(state.area).map(([code]) => code);
     update();
@@ -498,11 +599,18 @@ function connectDescribe() {
     }
     $("find").disabled = true;
     status.textContent = "Loading the AI model";
+    const loading = (share) => (status.textContent = `Loading the AI model, ${Math.round(share * 100)}%`);
     try {
-      const vectors = await embed(phrases(text), (share) => (status.textContent = `Loading the AI model, ${Math.round(share * 100)}%`));
-      const skills = matcher.skillsIn(text, vectors);
-      const name = Object.keys(EXAMPLES).find((k) => EXAMPLES[k] === text) ?? "New role";
-      found = { name, skills: Object.fromEntries(skills.map((s) => [s.skill, s.level])) };
+      let skills, name = Object.keys(EXAMPLES).find((k) => EXAMPLES[k] === text) ?? "New role";
+      const isAd = text.length > 300 || text.split("\n").filter((l) => l.trim()).length > 3;
+      if (isAd) {
+        const lines = adLines(text), vectors = [];
+        for (const line of lines) vectors.push(await embed(adPhrases(line), loading));
+        skills = matcher.skillsInAd(lines, vectors);
+        const title = text.split("\n")[0].replace(/\s*[([].*/, "").trim();
+        name = title.length <= 40 && !/[.!?]$/.test(title) ? title : "New role";
+      } else skills = matcher.skillsIn(text, await embed(phrases(text), loading));
+      found = { name, skills: Object.fromEntries(skills.map((s) => [s.skill, s.level])), from: Object.fromEntries(skills.map((s) => [s.skill, s.line])) };
       status.textContent = skills.length
         ? "The AI can misread a description, so check the skills below."
         : "No known skill was recognised. Add the skills yourself, or describe the daily tasks in more detail.";
@@ -523,12 +631,13 @@ function closestJobs(skills) {
     .map((role) => ({ role, people: people.get(role.id) ?? 0, fit: matcher.fit(role.skills, skills) }))
     .filter((j) => j.fit.share > 0.05)
     .sort((a, b) => b.fit.share - a.fit.share)
-    .slice(0, 5);
+    .slice(0, 3);
 }
 
 function drawMatch(focusOn) {
   const box = $("match");
   const ids = Object.keys(found.skills);
+  const quoted = ids.some((id) => found.from[id]);
   const jobs = ids.length ? closestJobs(found.skills) : [];
   const add = el("select", { id: "add-skill", "aria-label": "Add a skill", onchange: (e) => { found.skills[e.target.value] = 3; drawMatch("add-skill"); } },
     el("option", { value: "" }, "Add a skill"),
@@ -543,7 +652,7 @@ function drawMatch(focusOn) {
   box.hidden = false;
   box.replaceChildren(
     el("div", {}, el("h2", {}, "Skills this role needs"),
-      el("ul.chips", {}, ids.map((id) => el("li", {}, skillName(id),
+      el(quoted ? "ul.sources" : "ul.chips", {}, ids.map((id) => el("li", {}, el("span", {}, skillName(id), found.from[id] ? el("q", {}, found.from[id]) : null),
         el("button", { type: "button", "aria-label": `Remove ${skillName(id)}`, onclick: () => { delete found.skills[id]; drawMatch("add-skill"); } }, "×")))),
       add),
     el("div", {}, el("h2", {}, "Who already comes close"),

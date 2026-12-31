@@ -1,0 +1,208 @@
+{
+ "about": "Invented job ads. 'skills' are the skills a recruiter would expect, 'also' are acceptable extras. The method was adjusted on 'tuning'. 'final' was written after that and scored without further changes.",
+ "tuning": [
+  {
+   "text": "Automation engineer (m/f/d)\nWe are a family-owned maker of packaging machines with 900 people and a long history.\n\nYour tasks\n- Program PLCs and commission new machines at customer sites\n- Set up robot cells and teach picking paths\n- Find faults on running lines together with the maintenance team\n- Write operating manuals\n\nYour profile\n- Technical degree or apprenticeship\n- Good English, German is a plus\n- Willing to travel\n\nWe offer\n- Flexible hours and 30 days of holiday\n- Free parking and a canteen",
+   "skills": [
+    "plc",
+    "commissioning",
+    "robotics",
+    "fault_finding",
+    "documentation"
+   ],
+   "also": [
+    "maintenance",
+    "customer"
+   ]
+  },
+  {
+   "text": "HR business partner\n\nWhat you will do\n- Advise managers on employment law and difficult conversations\n- Run interviews and fill open positions with the hiring managers\n- Organise training for team leaders\n- Work with the works council\n\nWhat you bring\n- Five years of experience in HR\n- Confident with Excel reports on headcount\n\nBenefits\n- Company pension\n- Yoga and fruit basket",
+   "skills": [
+    "hr",
+    "recruiting",
+    "training"
+   ],
+   "also": [
+    "leadership",
+    "analysis",
+    "planning"
+   ]
+  },
+  {
+   "text": "Data engineer, connected compressors\n\nAbout us\nOur compressors run in more than 100 countries.\n\nThe role\nYou bring sensor data from machines in the field into the cloud. You write Python jobs that clean and store the data in SQL databases. You build models that predict failures. Together with our service team you explain the results to customers.\n\nInterested?\nSend your CV by e-mail.",
+   "skills": [
+    "cloud",
+    "python",
+    "sql",
+    "ml",
+    "condition",
+    "customer"
+   ],
+   "also": [
+    "iot",
+    "sensors",
+    "analysis"
+   ]
+  },
+  {
+   "text": "Welder for pressure vessels\n\nYour tasks:\n- TIG welding of stainless steel pipes and vessels\n- Read drawings and weld plans\n- Check seams and record the results\n\nRequirements:\n- Valid welding certificate\n- Knowledge of the pressure equipment directive\n- Forklift licence is an advantage\n\nWhat we offer:\n- Shift bonus\n- Work clothes provided",
+   "skills": [
+    "welding",
+    "blueprint",
+    "pressure_rules"
+   ],
+   "also": [
+    "quality",
+    "metrology",
+    "logistics",
+    "materials",
+    "certification",
+    "audits"
+   ]
+  },
+  {
+   "text": "Strategic buyer\nYou love a good deal? Join our purchasing team in Linz.\n\nResponsibilities\n- Negotiate framework contracts with suppliers of castings and seals\n- Select and audit new suppliers\n- Maintain purchase orders in SAP\n- Follow material costs and report savings\n\nPerks\n- Home office two days a week",
+   "skills": [
+    "purchasing",
+    "negotiation",
+    "audits",
+    "erp"
+   ],
+   "also": [
+    "finance",
+    "sealing",
+    "analysis",
+    "materials",
+    "accounting"
+   ]
+  },
+  {
+   "text": "Cleanroom process engineer\n\nYour responsibilities\n- Improve etching and deposition recipes\n- Monitor process stability with control charts\n- Trace particles and contamination to their source\n- Look after vacuum pumps with the equipment team\n\nYour profile\n- Degree in physics, chemistry or similar\n- Team player with strong communication skills\n\nOur offer\n- Relocation support",
+   "skills": [
+    "process_dev",
+    "statistics",
+    "contamination",
+    "vacuum"
+   ],
+   "also": [
+    "cleanroom",
+    "maintenance",
+    "gas_handling",
+    "comms"
+   ]
+  }
+ ],
+ "final": [
+  {
+   "text": "Field service engineer (all genders)\nFor 40 years our customers have trusted us with their compressors.\n\nWhat you will do\n- Overhaul piston compressors at customer sites\n- Replace worn seals and rings\n- Diagnose breakdowns and restore operation quickly\n- Explain the work to the customer and write a short report\n\nWhat you need\n- Driving licence\n- Knowledge of electrical wiring\n\nWhat you get\n- Company van and phone",
+   "skills": [
+    "compressor",
+    "sealing",
+    "fault_finding",
+    "customer",
+    "electrical"
+   ],
+   "also": [
+    "valves",
+    "documentation",
+    "maintenance"
+   ]
+  },
+  {
+   "text": "Financial controller\n\nTasks\n- Prepare the yearly budget and monthly forecasts\n- Close the books with the accounting team\n- Build reports in SAP and Excel\n- Challenge managers on their costs\n\nProfile\n- Degree in business\n- At least three years of experience\n\nBenefits\n- Lunch vouchers",
+   "skills": [
+    "finance",
+    "accounting",
+    "erp"
+   ],
+   "also": [
+    "analysis",
+    "leadership"
+   ]
+  },
+  {
+   "text": "Embedded developer\n\nThe job\nYou write C firmware for microcontrollers in our gas sensors. You connect the devices to the cloud and keep them secure against attacks. You test new boards in the lab.\n\nWe offer\nA modern office and training budget.",
+   "skills": [
+    "embedded",
+    "sensors",
+    "cyber",
+    "testing"
+   ],
+   "also": [
+    "iot",
+    "cloud",
+    "electronics"
+   ]
+  },
+  {
+   "text": "Warehouse and shipping lead\n\nYour tasks:\n- Lead a team of twelve people on two shifts\n- Organise goods receipt, picking and shipping\n- Plan staff and deliveries for the week\n- Keep the workplace safe and train new colleagues\n\nOur benefits:\n- Free bus ticket",
+   "skills": [
+    "leadership",
+    "logistics",
+    "planning",
+    "hse",
+    "training"
+   ],
+   "also": [
+    "scheduling"
+   ]
+  },
+  {
+   "text": "Mechanical design engineer hydrogen\n\nResponsibilities\n- Design valves and housings in 3D CAD\n- Calculate strength and fatigue with finite element models\n- Choose materials that resist hydrogen embrittlement\n- Take prototypes through testing to series production\n\nRequirements\n- Knowledge of explosion protection rules\n- Good English",
+   "skills": [
+    "cad",
+    "fea",
+    "materials",
+    "testing",
+    "atex"
+   ],
+   "also": [
+    "valves",
+    "hydrogen",
+    "product_dev"
+   ]
+  },
+  {
+   "text": "Communications manager\nWe are looking for a storyteller for our headquarters in Vienna.\n\nYour role\n- Write articles for the intranet and social media\n- Plan the yearly staff event and its budget\n- Coach leaders before town halls\n- Manage agencies and their contracts\n\nAbout us\nWe build machines in 40 countries.",
+   "skills": [
+    "comms",
+    "training",
+    "negotiation"
+   ],
+   "also": [
+    "project",
+    "finance",
+    "leadership",
+    "planning"
+   ]
+  },
+  {
+   "text": "Machine vision specialist\n\nYour mission:\n- Select cameras and lighting for inspection systems\n- Train neural networks that detect defects\n- Connect the systems to PLCs over Profinet\n- Support start-up at the customer\n\nYou offer:\n- Experience with Python and OpenCV",
+   "skills": [
+    "vision",
+    "ml",
+    "fieldbus",
+    "commissioning",
+    "python"
+   ],
+   "also": [
+    "plc",
+    "customer",
+    "quality"
+   ]
+  },
+  {
+   "text": "Quality manager\n\nDuties\n- Run the ISO 9001 system and lead internal audits\n- Investigate complaints and agree corrective actions\n- Report defect rates with statistical methods\n- Release measuring equipment\n\nPerks\n- Bike leasing",
+   "skills": [
+    "quality",
+    "audits",
+    "statistics",
+    "metrology"
+   ],
+   "also": [
+    "customer",
+    "leadership"
+   ]
+  }
+ ]
+}

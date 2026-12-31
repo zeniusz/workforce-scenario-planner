@@ -20,7 +20,11 @@ Hiring for every role is the easy answer, but often not the best one. People who
 
 ## What the app does
 
-Set the scenario at the top: business area, growth, time, budget and countries. Every change updates three views at once.
+Set the scenario at the top: business area, growth, time, budget and countries. Every change updates all views at once.
+
+Or type it: "Hydrogen grows 20% in Germany with €1 million". The app fills in the controls and marks what it changed, so you can check it or undo it.
+
+![A typed scenario: the changed controls are marked](docs/typed.png)
 
 ### Missing people
 
@@ -38,11 +42,11 @@ Hiring only, retraining only and a combination, side by side. Click the chart to
 
 Who fills which role, by when and at what cost (first picture above). Open a line for its skills and cost calculation, or mark a role as urgent. Questions such as "What if we had €200,000 more?" are answered from the plan's own numbers.
 
-### A role nobody has yet
+### New role
 
-Describe a new job in plain English. The app suggests the skills it needs and the current jobs that come closest.
+Describe a job nobody has yet, or paste a job ad. The app suggests the skills it needs and shows the sentence each one came from. Then it lists the current jobs that come closest.
 
-![A described role with its suggested skills and closest current jobs](docs/new-role.png)
+![A job ad with its skills, their source sentences and the closest current jobs](docs/new-role.png)
 
 ### PDF report and phone
 
@@ -68,8 +72,9 @@ Automation grows 15% in Austria, Germany and the United States within 24 months,
 
 - **Data.** A script creates a fictional company with 7,500 people in 691 teams, 150 sites and 40 countries, with 48 jobs and 73 skills.
 - **Planning.** The planner compares possible hires, moves and retraining together, using minimum-cost flow. It fills as many roles as the budget allows, at the lowest cost.
-- **New roles.** You describe the work in English. A small language model (MiniLM) runs in your browser and suggests the skills and the closest current jobs. You can correct the skills before adding the role.
-- **Privacy.** There is no server. Your description is never sent anywhere.
+- **New roles (AI).** A small language model (MiniLM) runs in your browser. It compares each phrase of a description or job ad with the 73 skills. Benefits and company texts are skipped. You can correct the skills before adding the role.
+- **Typed scenarios.** Fixed rules read the numbers, times and countries. The language model only helps with an unfamiliar name for a business, and the app says how it understood it.
+- **Privacy.** There is no server. What you type is never sent anywhere.
 
 It is plain HTML, CSS and JavaScript. The language model does not calculate the plan or write the answers.
 
@@ -77,7 +82,7 @@ It is plain HTML, CSS and JavaScript. The language model does not calculate the 
 
 The app is for an HR manager with a few minutes, so the answer comes first.
 
-- **One place for the scenario.** The controls stay on top, and results change as you type.
+- **One place for the scenario.** The controls stay on top, and results change as you type. On a phone they fold into one line.
 - **Headings give the answer**, for example "Automation will be 68 people short".
 - **The plan looks like a production schedule**, a format people in manufacturing know. Every bar uses the same time scale.
 - **Colour has a meaning.** Green is move, blue is retrain, orange is hire. The set was checked for colour blindness, and every bar also has a text label.
@@ -92,10 +97,12 @@ The first version had more screens, a flow diagram and longer texts. It was hard
 | Planner compared with SciPy's solver | 300 random scenarios, no differences |
 | Suggested skills for 30 job descriptions | 29 of 38 expected skills found (22 with word matching alone) |
 | Closest current job for the same 30 | First suggestion right for 19, in the top three for 24 |
+| Skills found in 8 new job ads | 28 of 34 expected skills; 38 of the 40 skills listed make sense |
+| 25 typed scenarios | 20 read fully right on the first try |
 | App in a real browser | Every view at desktop and phone size, by keyboard, and the PDF |
 | Accessibility (axe) | No problems found on desktop or phone |
 
-The 30 descriptions were written by the same author as the skill list, so real descriptions could score lower.
+All test texts were written by the same author as the skill list, so real ones could score lower. The table shows the first run on the ads and scenarios. Some gaps it showed were then fixed, so running the check again gives a higher score for scenarios.
 
 ## Limits
 
@@ -103,7 +110,7 @@ The 30 descriptions were written by the same author as the skill list, so real d
 - Costs cover recruiting, training and moving, not salaries.
 - It plans for teams. It holds no names and never scores a person.
 - Real use needs the company's own data, a data protection review and the works council's agreement.
-- Describing a new role works in English only. The first use downloads about 23 MB from jsDelivr and Hugging Face.
+- Typed scenarios, descriptions and job ads work in English only. The first use downloads about 23 MB from jsDelivr and Hugging Face.
 
 ## Run it yourself
 
@@ -123,12 +130,14 @@ node --test tests/engine.test.mjs
 python tests/test_solver.py
 python tests/test_app.py
 python tests/eval_skills.py
+python tests/eval_reading.py
 ```
 
 ## Files
 
 - `js/engine.js`: shortfall and planner
-- `js/skills.js`: skills matching
+- `js/skills.js`: skills matching and reading job ads
+- `js/scenario.js`: reading typed scenarios
 - `js/app.js`, `js/charts.js`, `js/report.js`: screens, charts and PDF
 - `pipeline/`: creates the fictional data
 - `tests/`: all checks

@@ -20,7 +20,14 @@
     <p class="example">Example company: Norrvane Group</p>
     <button type="button" class="button save-pdf">Save as PDF</button>
   </div></div>
-  <div class="controls" role="group" aria-label="Scenario">
+  <button type="button" id="edit-scenario" aria-expanded="false" aria-controls="controls"><span id="scenario-line"></span><b>Change</b></button>
+  <div class="controls" id="controls" role="group" aria-label="Scenario">
+    <form id="say" autocomplete="off">
+      <label for="scenario-text">Type a scenario</label>
+      <input id="scenario-text" type="text" maxlength="200" placeholder="Hydrogen grows 20% in Germany with €1 million">
+      <button type="submit" id="set-scenario">Set</button>
+      <button type="button" class="quiet" id="cancel-typing">Cancel</button>
+    </form>
     <label class="half">Growing business<select id="area"></select></label>
     <label>Growth<span class="unit"><input id="growth" type="number" min="0" max="50"><i>%</i></span></label>
     <label>Within<span class="unit"><input id="months" type="number" min="3" max="36"><i>months</i></span></label>
@@ -32,12 +39,15 @@
         <button type="button" class="quiet" id="all-countries">Select all countries</button></div>
       </details>
     </div>
+    <button type="button" class="quiet" id="type-it">Type it instead</button>
+    <p id="say-status" role="status"></p>
   </div>
   <nav aria-label="Results">
     <ul>
       <li><a href="#view=shortfall" data-view="shortfall">Missing people</a></li>
       <li><a href="#view=options" data-view="options">Options</a></li>
       <li><a href="#view=plan" data-view="plan">Plan</a></li>
+      <li><a href="#view=role" data-view="role">New role</a></li>
     </ul>
   </nav>
 </header>
@@ -74,18 +84,17 @@
         <div class="cols extra"><div>
           <h2 id="ask-title">Questions about this plan</h2>
           <div id="questions" role="group" aria-labelledby="ask-title"></div>
-        </div><div>
-          <h2>A role nobody has yet</h2>
+        </div><div id="added-box" hidden>
+          <h2>Added roles</h2>
           <div id="added"></div>
-          <a class="button second" id="add-role" href="#view=role" data-view="role">Describe a new role</a>
         </div></div>
       </section>
 
       <section class="view" id="view-role" aria-labelledby="role-title" hidden>
         <h1 id="role-title" tabindex="-1">Add a role that doesn't exist yet</h1>
         <form id="describe" class="panel">
-          <label for="description">What will this person do? Write in English.</label>
-          <textarea id="description" rows="3" maxlength="600"></textarea>
+          <label for="description">Describe the work or paste a job ad, in English</label>
+          <textarea id="description" rows="3" maxlength="6000"></textarea>
           <div class="actions">
             <button type="submit" id="find">Find who comes close</button>
             <span class="examples">Or try: <span id="examples"></span></span>
@@ -93,7 +102,6 @@
           <p id="describe-status" role="status"></p>
         </form>
         <div id="match" hidden></div>
-        <p class="back"><a class="button second" href="#view=plan" data-view="plan">Back to the plan</a></p>
       </section>
     </main>
 

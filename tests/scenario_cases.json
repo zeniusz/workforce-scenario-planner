@@ -1,0 +1,176 @@
+{
+ "about": "Scenarios as people might type them, with the settings they mean, read on 31 December 2026 from Automation, 15%, 24 months, €500,000 in Austria, Germany and the United States. Written after the reader was finished and scored without further changes.",
+ "cases": [
+  {
+   "text": "Grow hydrogen by 35% in France and Spain within 18 months, we have €750,000",
+   "area": "hydrogen",
+   "growth": 0.35,
+   "countries": [
+    "ES",
+    "FR"
+   ],
+   "months": 18,
+   "budget": 750000
+  },
+  {
+   "text": "chip equipment +12% in Taiwan and Japan",
+   "area": "semiconductor",
+   "growth": 0.12,
+   "countries": [
+    "JP"
+   ]
+  },
+  {
+   "text": "What happens if we have only 300k?",
+   "budget": 300000
+  },
+  {
+   "text": "Same plan but without Germany",
+   "countries": [
+    "AT",
+    "US"
+   ]
+  },
+  {
+   "text": "digital services need to be 40 percent bigger by the end of 2029",
+   "area": "digital",
+   "growth": 0.4,
+   "months": 36
+  },
+  {
+   "text": "Double the hydrogen business in five years with 3 million euros",
+   "area": "hydrogen",
+   "growth": 1,
+   "months": 60,
+   "budget": 3000000
+  },
+  {
+   "text": "factory robots, Poland, 1 year, 10%",
+   "area": "automation",
+   "growth": 0.1,
+   "countries": [
+    "PL"
+   ],
+   "months": 12
+  },
+  {
+   "text": "Expand in all of Europe",
+   "countries": "Europe"
+  },
+  {
+   "text": "Give us another €250,000",
+   "budget": 750000
+  },
+  {
+   "text": "We want 8% growth per year for three years in automation",
+   "area": "automation",
+   "growth": 0.2597,
+   "months": 36
+  },
+  {
+   "text": "software business grows by half in India, budget one million",
+   "area": "digital",
+   "growth": 0.5,
+   "countries": [
+    "IN"
+   ],
+   "budget": 1000000
+  },
+  {
+   "text": "fuel cell compressors up 22% in South Korea",
+   "area": "hydrogen",
+   "growth": 0.22,
+   "countries": [
+    "KR"
+   ]
+  },
+  {
+   "text": "Add Switzerland and Italy",
+   "countries": [
+    "AT",
+    "CH",
+    "DE",
+    "IT",
+    "US"
+   ]
+  },
+  {
+   "text": "reduce the budget to 400,000 euros",
+   "budget": 400000
+  },
+  {
+   "text": "How about 9 months instead?",
+   "months": 9
+  },
+  {
+   "text": "predictive maintenance apps +18% in the Netherlands",
+   "area": "digital",
+   "growth": 0.18,
+   "countries": [
+    "NL"
+   ]
+  },
+  {
+   "text": "wafer fabs in the USA grow 30% by 2028 for $2m",
+   "area": "semiconductor",
+   "growth": 0.3,
+   "countries": [
+    "US"
+   ],
+   "months": 24,
+   "budget": 2000000
+  },
+  {
+   "text": "Austrian automation team grows by a third",
+   "area": "automation",
+   "growth": 0.3333,
+   "countries": [
+    "AT"
+   ]
+  },
+  {
+   "text": "1,5 Mio. Euro for semiconductor in Singapore and Malaysia",
+   "area": "semiconductor",
+   "budget": 1500000,
+   "countries": [
+    "SG"
+   ]
+  },
+  {
+   "text": "Twenty percent growth across the Middle East and Africa",
+   "growth": 0.2,
+   "countries": "Middle East and Africa"
+  },
+  {
+   "text": "electronics manufacturing machines, 25%, Mexico, 2 years",
+   "area": "semiconductor",
+   "growth": 0.25,
+   "countries": [
+    "MX"
+   ],
+   "months": 24
+  },
+  {
+   "text": "everything stays the same but we get six more months",
+   "months": 30
+  },
+  {
+   "text": "green energy equipment should grow 15% in Denmark",
+   "area": "hydrogen",
+   "growth": 0.15,
+   "countries": [
+    "DK"
+   ]
+  },
+  {
+   "text": "cut the budget in half",
+   "budget": 250000
+  },
+  {
+   "text": "Our best guess is 17% growth, 30 months, €900k",
+   "growth": 0.17,
+   "months": 30,
+   "budget": 900000
+  }
+ ]
+}
