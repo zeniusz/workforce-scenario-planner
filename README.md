@@ -135,4 +135,5 @@ python tests/eval_skills.py
 
 ## Design polish
 
+- Removed decorative arrows and icons, and helper lines that repeated what the screen already shows.
 - Table headers stay on one line.

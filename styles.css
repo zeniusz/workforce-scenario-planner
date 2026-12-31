@@ -299,3 +299,6 @@ thead th { white-space: nowrap; }
 th, td { padding-left: 10px; padding-right: 10px; }
 .controls > label, .field { font-size: .8125rem; }
 @media (max-width: 640px) { thead th { white-space: normal; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.plain > summary { list-style: none; }
+.plain > summary::-webkit-details-marker { display: none; }
