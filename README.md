@@ -18,6 +18,29 @@ HR has to answer three questions, usually from separate spreadsheets:
 
 Hiring for every role is the easy answer, but often not the best one. People whose work is ending may already have most of the skills.
 
+## The solution
+
+One page that answers all three questions from the same numbers:
+
+| Question | Answer in the app |
+|---|---|
+| Who will be missing? | **Missing people** shows the gap for each job, and who will need a new role |
+| Hire, retrain or move? | **Options** compares three ways to fill the roles within the budget |
+| What does it cost, and when is it ready? | **Plan** shows people, months and cost for every step |
+| What if the job is new? | **New role** reads a description or job ad and finds who comes close |
+
+## Where AI is used
+
+| Task | Who does it |
+|---|---|
+| Find the skills in a job description or job ad | AI, and it shows the sentence behind each skill in an ad |
+| Find the current jobs closest to a new role | Calculated from the skills the AI found |
+| Understand an unfamiliar name for a business in a typed scenario | AI, and it says how it understood it |
+| Read numbers, times and countries in a typed scenario | Fixed rules |
+| Calculate the shortfall, plan and costs | Exact calculation, no AI |
+
+The AI suggests and a person decides: every skill can be removed or added, and a typed scenario can be undone. The model (MiniLM) runs in the browser, so what you type is never sent anywhere.
+
 ## What the app does
 
 Set the scenario at the top: business area, growth, time, budget and countries. Every change updates all views at once.
@@ -72,11 +95,9 @@ Automation grows 15% in Austria, Germany and the United States within 24 months,
 
 - **Data.** A script creates a fictional company with 7,500 people in 691 teams, 150 sites and 40 countries, with 48 jobs and 73 skills.
 - **Planning.** The planner compares possible hires, moves and retraining together, using minimum-cost flow. It fills as many roles as the budget allows, at the lowest cost.
-- **New roles (AI).** A small language model (MiniLM) runs in your browser. It compares each phrase of a description or job ad with the 73 skills. Benefits and company texts are skipped. You can correct the skills before adding the role.
-- **Typed scenarios.** Fixed rules read the numbers, times and countries. The language model only helps with an unfamiliar name for a business, and the app says how it understood it.
-- **Privacy.** There is no server. What you type is never sent anywhere.
+- **Reading text.** The language model compares each phrase with the 73 skills. Benefits and company texts in a job ad are skipped.
 
-It is plain HTML, CSS and JavaScript. The language model does not calculate the plan or write the answers.
+It is plain HTML, CSS and JavaScript, without a server.
 
 ## Design
 
