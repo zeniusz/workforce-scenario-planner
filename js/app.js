@@ -317,9 +317,8 @@ function drawPlan() {
       box.checked = isUrgent(g);
       return el("section.group", { "aria-label": g.role.name },
         el("header", {},
-          el("h2", {}, g.role.name),
+          el("div.job", {}, el("h2", {}, g.role.name), el("span.filled", {}, `${g.filled} of ${g.gap} filled`)),
           list.length > 1 ? el("label.urgent", {}, box, "Urgent") : null,
-          el("span.filled", {}, `${g.filled} of ${g.gap} filled`),
           el("span.cost", {}, g.cost ? euros(g.cost) : "")),
         joinSteps(g.steps).map((line) => planLine(line, opened)));
     }),
@@ -754,8 +753,8 @@ function message() {
       s.filled ? `With a budget of ${euros(state.budget)} we can fill ${s.filled} of ${count(gaps.gap, "role")}: ${listNames(ways)}. This costs ${euros(s.cost)} and takes ${count(s.readyIn, "month")}.${s.kept ? ` ${count(s.kept, "person", "people")} whose work is ending ${s.kept === 1 ? "gets" : "get"} a new role.` : ""}`
         : gaps.gap ? `With a budget of ${euros(state.budget)} no role can be filled.` : "",
       s.open ? `${count(s.open, "role")} ${s.open === 1 ? "stays" : "stay"} open. ${limit(s)}` : "",
-      `Open the plan: ${link}`,
       "Example data: Norrvane Group is a fictional company.",
+      `Open the plan: ${link}`,
     ].filter(Boolean).join("\n\n"),
   };
 }
