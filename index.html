@@ -32,17 +32,12 @@
         <button type="button" class="quiet" id="all-countries">Select all countries</button></div>
       </details>
     </div>
-    <details class="pop plain" id="assumptions-box">
-      <summary>Assumptions</summary>
-      <div class="sheet"><div id="assumptions"></div>
-      <button type="button" class="quiet" id="reset">Reset assumptions</button></div>
-    </details>
   </div>
   <nav aria-label="Results">
     <ul>
-      <li><a href="#view=shortfall" data-view="shortfall"><b>Missing people</b><span id="done-shortfall"></span></a></li>
-      <li><a href="#view=options" data-view="options"><b>Options</b><span id="done-options"></span></a></li>
-      <li><a href="#view=plan" data-view="plan"><b>Plan</b><span id="done-plan"></span></a></li>
+      <li><a href="#view=shortfall" data-view="shortfall">Missing people</a></li>
+      <li><a href="#view=options" data-view="options">Options</a></li>
+      <li><a href="#view=plan" data-view="plan">Plan</a></li>
     </ul>
   </nav>
 </header>
@@ -52,7 +47,6 @@
 
       <section class="view" id="view-shortfall" aria-labelledby="shortfall-title">
         <h1 id="shortfall-title" tabindex="-1">Who will be missing?</h1>
-        <p class="lead" id="reasons"></p>
         <div class="cols wide-left"><div>
         <h2>Missing by job</h2>
         <div class="scroll" id="roles" tabindex="0" role="region" aria-label="Missing by job"></div>
@@ -89,7 +83,6 @@
 
       <section class="view" id="view-role" aria-labelledby="role-title" hidden>
         <h1 id="role-title" tabindex="-1">Add a role that doesn't exist yet</h1>
-        <p class="lead">Runs on your device. The first use downloads 23 MB.</p>
         <form id="describe" class="panel">
           <label for="description">What will this person do? Write in English.</label>
           <textarea id="description" rows="3" maxlength="600"></textarea>

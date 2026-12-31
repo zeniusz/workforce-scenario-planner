@@ -1,5 +1,5 @@
-import { ASSUMPTIONS, makePlan, prepare, testAssumptions } from "./engine.js";
-import { ROUTES, TEST_NAMES, count, drawCurve, el, euros, filledAt } from "./charts.js";
+import { ASSUMPTIONS as assumptions, makePlan, prepare } from "./engine.js";
+import { ROUTES, count, drawCurve, el, euros, filledAt } from "./charts.js";
 import { decodeVectors, embed, makeMatcher, phrases } from "./skills.js";
 import { drawReport } from "./report.js";
 
@@ -13,25 +13,24 @@ const EXAMPLES = {
   "Hydrogen approvals lead": "Gets hydrogen compressors approved for explosive areas and writes the safety file for the certification body",
 };
 
-// name, unit, shown value = stored value x scale, smallest, largest, step
+// How the report lists them: name, unit, shown value = stored value x scale
 const ASSUMPTION_FIELDS = {
-  hireFee: ["Recruiting cost", "% of yearly pay", 100, 0, 60, 1],
-  onboarding: ["Onboarding a new hire", "€", 1, 0, 30000, 500],
-  rampMonths: ["Getting a new hire up to speed", "months", 1, 0, 12, 1],
-  coursePerMonth: ["Courses for one person", "€ a month", 1, 0, 6000, 100],
-  studyShare: ["Working time spent learning", "%", 100, 0, 100, 5],
-  monthsPerLevel: ["Learning one skill level", "months", 1, 0.25, 4, 0.25],
-  moveInCountry: ["Moving within a country", "€", 1, 0, 40000, 500],
-  moveInRegion: ["Moving within a region", "€", 1, 0, 80000, 1000],
-  moveWorld: ["Moving to another region", "€", 1, 0, 120000, 1000],
-  takeUp: ["Accept a new role if theirs ends", "% of people", 100, 0, 100, 5],
-  releaseCap: ["Most that can leave any other team", "% of team", 100, 0, 30, 1],
-  leavers: ["Leavers and retirements", "% of usual", 100, 0, 300, 10],
+  hireFee: ["Recruiting cost", "% of yearly pay", 100],
+  onboarding: ["Onboarding a new hire", "€", 1],
+  rampMonths: ["Getting a new hire up to speed", "months", 1],
+  coursePerMonth: ["Courses for one person", "€ a month", 1],
+  studyShare: ["Working time spent learning", "%", 100],
+  monthsPerLevel: ["Learning one skill level", "months", 1],
+  moveInCountry: ["Moving within a country", "€", 1],
+  moveInRegion: ["Moving within a region", "€", 1],
+  moveWorld: ["Moving to another region", "€", 1],
+  takeUp: ["Accept a new role if theirs ends", "% of people", 100],
+  releaseCap: ["Most that can leave any other team", "% of team", 100],
+  leavers: ["Leavers and retirements", "% of usual", 100],
 };
 
 let data, matcher, plan;
 let view = "shortfall";
-let assumptions = { ...ASSUMPTIONS };
 let chosen = "mix";
 let found = null; // the described role being edited
 const state = { area: "automation", growth: 0.15, countries: ["AT", "DE", "US"], months: 24, budget: 500000, first: [], extra: [] };
@@ -93,18 +92,12 @@ function go(next) {
 
 // Charts measure their width, so only the step in view is drawn
 function render() {
-  const { gaps } = plan;
-  const strategy = plan.strategies[chosen];
   for (const name of VIEWS) $(`view-${name}`).hidden = name !== view;
   for (const link of document.querySelectorAll(".top nav a")) {
     if (link.dataset.view === (view === "role" ? "plan" : view)) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
   $("tip").hidden = true;
-  // Each tab shows its own result
-  $("done-shortfall").textContent = gaps.gap ? count(gaps.gap, "person", "people") : "Nobody";
-  $("done-options").textContent = strategy.name;
-  $("done-plan").textContent = `${strategy.filled} filled, ${euros(strategy.cost)}`;
   if (view === "shortfall") drawShortfall();
   if (view === "options") drawOptions();
   if (view === "plan") drawPlan();
@@ -181,9 +174,6 @@ function drawShortfall() {
         r.staying ? el("i.staying", { style: `width:${(100 * r.staying) / most}%` }) : null,
         r.short ? el("i.open-fill", { style: `width:${(100 * r.short) / most}%` }) : null))))),
     el("tfoot", {}, el("tr", {}, el("th", { scope: "row" }, "Total"), ["today", "leaving", "needed", "short"].map((k) => el("td", {}, total(k))), el("td.bar-col")))));
-
-  const parts = [gaps.growth && `${gaps.growth} from growth`, gaps.leavers && `${gaps.leavers} from people leaving`, gaps.retirements && `${gaps.retirements} from retirement`].filter(Boolean);
-  $("reasons").textContent = gaps.gap ? `${listNames(parts)}.` : "";
 
   const ending = endingWork();
   const people = ending.reduce((sum, job) => sum + job.people, 0);
@@ -317,7 +307,6 @@ function drawPlan() {
 function drawQuestions(strategy, groups) {
   const { gaps } = plan;
   const more = 200000, extra = 6;
-  const roles = (n) => count(n, "role");
   const questions = [
     strategy.open && [`Which ${strategy.open === 1 ? "role is" : `${strategy.open} roles are`} still open?`, () =>
       `${groups.filter((g) => g.gap > g.filled).map((g) => `${g.gap - g.filled} ${g.role.name}${g.gap - g.filled === 1 ? "" : "s"}`).join(", ")}.`],
@@ -333,12 +322,6 @@ function drawQuestions(strategy, groups) {
     strategy.steps.length && ["What happens if we only hire?", () => {
       const { hire, mix } = plan.strategies;
       return `Hiring alone fills ${hire.filled} roles for ${euros(hire.cost)}. The combined plan fills ${mix.filled} for ${euros(mix.cost)} and saves ${count(mix.kept, "job")} of people whose work is ending.`;
-    }],
-    gaps.gap && ["Which assumption matters most?", () => {
-      const key = plan.strategies.mix.open ? "open" : "cost";
-      const [top] = testAssumptions(data, state, assumptions).sort((a, b) => Math.max(Math.abs(b.less[key]), Math.abs(b.more[key])) - Math.max(Math.abs(a.less[key]), Math.abs(a.more[key])));
-      const change = Math.max(Math.abs(top.less[key]), Math.abs(top.more[key]));
-      return change ? `${TEST_NAMES[top.key]}. If it is off by 25%, the combined plan changes by up to ${key === "open" ? roles(change) : euros(change)}.` : "None of them changes the combined plan when it is off by 25%.";
     }],
   ].filter(Boolean);
   $("questions").replaceChildren(...questions.map(([question, answer]) => {
@@ -491,26 +474,12 @@ function connectScenario() {
   connect("months", 3, 36, (n) => (state.months = n));
   connect("budget", 0, 20000000, (n) => (state.budget = n));
 
-  // The two drop-downs close on a click elsewhere or Escape
-  const pops = [...document.querySelectorAll(".pop")];
-  document.addEventListener("click", (e) => { for (const pop of pops) if (!pop.contains(e.target)) pop.open = false; });
+  // The country list closes on a click elsewhere or Escape
+  const box = $("country-box");
+  document.addEventListener("click", (e) => { if (!box.contains(e.target)) box.open = false; });
   document.addEventListener("keydown", (e) => {
-    const pop = e.key === "Escape" && pops.find((p) => p.open);
-    if (pop) { pop.open = false; pop.querySelector("summary").focus(); }
+    if (e.key === "Escape" && box.open) { box.open = false; box.querySelector("summary").focus(); }
   });
-}
-
-function drawAssumptions() {
-  $("assumptions").replaceChildren(...Object.entries(ASSUMPTION_FIELDS).map(([key, [name, unit, scale, min, max, step]]) => {
-    const input = el("input", { type: "number", min, max, step, id: `a-${key}`, value: +(assumptions[key] * scale).toFixed(2) });
-    input.addEventListener("input", () => {
-      if (input.value === "" || !Number.isFinite(+input.value)) return;
-      assumptions[key] = clamp(+input.value, min, max) / scale;
-      update();
-    });
-    input.addEventListener("change", () => (input.value = +(assumptions[key] * scale).toFixed(2)));
-    return el("label", {}, el("span", {}, name), el("span", {}, input, el("i", {}, unit)));
-  }));
 }
 
 // ---- A role that doesn't exist yet ----
@@ -640,8 +609,6 @@ async function start() {
   readAddress();
   connectScenario();
   connectDescribe();
-  drawAssumptions();
-  $("reset").addEventListener("click", () => { assumptions = { ...ASSUMPTIONS }; drawAssumptions(); update(); });
   document.addEventListener("click", (e) => {
     const link = e.target.closest("a[data-view]");
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;

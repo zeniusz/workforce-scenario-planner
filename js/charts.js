@@ -127,13 +127,3 @@ export function drawCurve(box, plan, onPick) {
 }
 
 // ---- What this plan depends on ----
-
-export const TEST_NAMES = {
-  leavers: "How many people leave",
-  takeUp: "Accepting a new role",
-  releaseCap: "People teams can spare",
-  monthsPerLevel: "Time to learn a skill",
-  hiring: "Cost of hiring",
-  coursePerMonth: "Price of courses",
-  moving: "Cost of moving site",
-};

@@ -350,25 +350,3 @@ export function makePlan(data, scenario, assumptions = ASSUMPTIONS) {
   );
   return { scenario, gaps, strategies };
 }
-
-// Which assumption matters most: change one at a time and plan again
-export function testAssumptions(data, scenario, assumptions = ASSUMPTIONS, change = 0.25) {
-  const base = runStrategy(data, scenario, assumptions, findGaps(data, scenario, assumptions), "mix");
-  const groups = {
-    leavers: ["leavers"],
-    takeUp: ["takeUp"],
-    releaseCap: ["releaseCap"],
-    monthsPerLevel: ["monthsPerLevel"],
-    hiring: ["hireFee", "onboarding"],
-    coursePerMonth: ["coursePerMonth"],
-    moving: ["moveInCountry", "moveInRegion", "moveWorld"],
-  };
-  const run = (keys, factor) => {
-    const changed = { ...assumptions };
-    for (const k of keys) changed[k] = assumptions[k] * factor;
-    changed.takeUp = Math.min(1, changed.takeUp);
-    const plan = runStrategy(data, scenario, changed, findGaps(data, scenario, changed), "mix");
-    return { open: plan.open - base.open, cost: plan.cost - base.cost };
-  };
-  return Object.entries(groups).map(([key, keys]) => ({ key, less: run(keys, 1 - change), more: run(keys, 1 + change) }));
-}

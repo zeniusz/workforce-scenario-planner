@@ -28,7 +28,9 @@ def start(page, address):
 
 
 def short_by(page):
-    return number(page.inner_text("#done-shortfall"))
+    """The number of missing people in the heading of the view on screen."""
+    title = page.locator("h1:visible").inner_text()
+    return number(re.search(r"(\d+) (?:people|person) short|of (?:the )?\d+ role", title).group())
 
 
 def check_scenario(page, url):
@@ -51,16 +53,18 @@ def check_scenario(page, url):
     page.keyboard.press("Tab")
     assert page.input_value("#months") == "36"
     page.fill("#budget", "0")
-    assert page.text_content("#done-plan").startswith("0 filled")
+    open_step(page, "plan")
+    assert page.inner_text("#plan-title").startswith("None of the")
     page.fill("#budget", "1250000")
     page.keyboard.press("Tab")
     assert page.input_value("#budget") == "1,250,000"
 
     # The address keeps the scenario
-    before = page.text_content("#done-plan")
+    before = page.inner_text("#plan-title")
+    assert "filled for" in before
     page.reload()
     page.wait_for_selector("#countries label", state="attached")
-    assert page.text_content("#done-plan") == before
+    assert page.inner_text("#plan-title") == before
 
     # Every area works, each table adds up and each plan stays within budget
     for area in ("semiconductor", "hydrogen", "digital", "automation"):
@@ -108,7 +112,7 @@ def check_keyboard(page, url):
     page.keyboard.press("ArrowRight")
     assert page.locator("#ways input:checked").get_attribute("value") == "hire"
     assert page.evaluate("document.activeElement.value") == "hire"
-    assert page.text_content("#done-options") == "Hiring only"
+    assert "way=hire" in page.url
     page.keyboard.press("ArrowLeft")
 
     # Urgent roles come first
@@ -125,7 +129,7 @@ def check_details(page, url):
     start(page, url)
     open_step(page, "plan")
     # Lines add up to the total, sites to their line, and each calculation to its site
-    shown_total = number(page.text_content("#done-plan").split(",", 1)[1])
+    shown_total = number(page.inner_text("#plan-title").split("\u20ac")[1].split(", ")[0])
     lines = page.locator(".line").all()
     assert len(lines) > 5
     total = 0
@@ -156,19 +160,11 @@ def check_details(page, url):
 
     # Questions are answered from the plan
     questions = page.locator("#questions details").all()
-    assert len(questions) == 5
+    assert len(questions) == 4
     for question in questions:
         question.locator("summary").click()
         question.locator("p").wait_for()
         assert len(question.locator("p").inner_text()) > 20
-
-    page.click("#assumptions-box > summary")
-    page.fill("#a-leavers", "0")
-    assert short_by(page) == 32
-    page.click("#reset")
-    assert short_by(page) == 68 and page.input_value("#a-leavers") == "100"
-    page.click(".brand")  # a click elsewhere closes it
-    assert page.locator("#assumptions-box").get_attribute("open") is None
 
     # Clicking the budget chart sets the budget
     open_step(page, "options")

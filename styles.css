@@ -36,7 +36,6 @@ h3 { font-size: 1rem; font-weight: 600; }
 a { color: var(--band); }
 [hidden] { display: none !important; }
 .note { color: var(--ink-2); max-width: 68ch; margin-top: 4px; }
-.lead { margin-top: 10px; font-size: 1.0625rem; color: var(--ink-2); max-width: 62ch; }
 
 :focus-visible { outline: 3px solid var(--retrain); outline-offset: 2px; border-radius: 4px; }
 .skip { position: absolute; left: -999px; }
@@ -67,12 +66,11 @@ button.quiet:hover { background: none; text-decoration-thickness: 2px; }
 .band :focus-visible { outline-color: #fff; }
 .controls { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 26px; padding-top: 10px; padding-bottom: 14px; }
 .controls > label, .field { display: grid; gap: 3px; font-size: .875rem; color: var(--ink-2); }
-.controls :is(select, .unit), .pop:not(.plain) > summary { height: 38px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 2px; background: var(--sheet); font-size: 1rem; font-weight: 650; color: var(--ink); }
+.controls :is(select, .unit), .pop > summary { height: 38px; padding: 0 10px; border: 1px solid var(--edge); border-radius: 2px; background: var(--sheet); font-size: 1rem; font-weight: 650; color: var(--ink); }
 .pop > summary { cursor: pointer; }
-.pop:not(.plain) > summary { display: flex; align-items: center; gap: 10px; list-style: none; }
-.pop:not(.plain) > summary::-webkit-details-marker { display: none; }
-.pop:not(.plain) > summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid var(--ink); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.plain > summary { height: 38px; line-height: 38px; color: var(--band); font-weight: 600; }
+.pop > summary { display: flex; align-items: center; gap: 10px; list-style: none; }
+.pop > summary::-webkit-details-marker { display: none; }
+.pop > summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid var(--ink); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .sheet { position: absolute; z-index: 20; top: calc(100% - 8px); right: 28px; width: min(680px, calc(100% - 56px)); max-height: 65vh; overflow: auto; background: var(--sheet); border: 1px solid var(--ink); padding: 16px 20px; color: var(--ink); font-size: .9375rem; }
 #countries { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0 20px; }
 #countries label { display: flex; align-items: center; gap: 9px; padding: 6px 0; cursor: pointer; }
@@ -80,13 +78,10 @@ button.quiet:hover { background: none; text-decoration-thickness: 2px; }
 #countries small { color: var(--ink-2); }
 .top nav { background: var(--sheet); border-top: 1px solid var(--line); border-bottom: 1px solid var(--edge); }
 .top ul { display: flex; gap: 36px; list-style: none; }
-.top nav a { display: flex; align-items: baseline; gap: 8px; padding: 7px 0 6px; color: var(--ink-2); text-decoration: none; border-bottom: 4px solid transparent; }
-.top nav a b { color: var(--ink); font-weight: 600; }
+.top nav a { display: block; padding: 8px 0 6px; color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 4px solid transparent; }
 .top nav a:hover { border-color: var(--line); }
-.top nav a[aria-current] { border-color: var(--band); }
-.top nav a[aria-current] b { font-weight: 700; }
+.top nav a[aria-current] { border-color: var(--band); font-weight: 700; }
 main { padding-top: 24px; padding-bottom: 40px; }
-.lead { margin-top: 6px; max-width: 90ch; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 48px; margin-top: 22px; align-items: start; }
 .cols.wide-left { grid-template-columns: 1.75fr 1fr; }
 .cols > * { min-width: 0; }
@@ -137,6 +132,10 @@ tfoot :is(td, th) { font-weight: 700; border-bottom: 0; border-top: 1.5px solid 
 #questions { margin-top: 8px; }
 #questions details + details { border-top: 1px solid var(--line); }
 #questions summary { cursor: pointer; padding: 8px 14px; color: var(--band); font-weight: 500; }
+#questions summary, .site > summary { list-style: none; }
+:is(#questions, .site) summary::-webkit-details-marker { display: none; }
+:is(#questions, .site) summary::before { content: "+"; display: inline-block; width: 1.1em; color: var(--ink-2); font-weight: 400; }
+:is(#questions details, .site)[open] > summary::before { content: "\2212"; }
 #questions summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 #questions p { padding: 0 14px 12px calc(14px + 1.1em); max-width: 62ch; }
 
@@ -195,11 +194,6 @@ tfoot :is(td, th) { font-weight: 700; border-bottom: 0; border-top: 1.5px solid 
 .unit:focus-within { outline: 3px solid var(--retrain); outline-offset: 2px; }
 .unit.wide input { width: 92px; }
 .unit i { font-style: normal; font-weight: 400; color: var(--ink-2); }
-#assumptions { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px 32px; margin: 0 0 10px; }
-#assumptions label { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
-#assumptions label > span:last-child { display: flex; align-items: center; gap: 6px; flex: none; }
-#assumptions input { width: 84px; padding: 7px 9px; border: 1px solid var(--edge); border-radius: 2px; background: var(--sheet); text-align: right; }
-#assumptions i { font-style: normal; color: var(--ink-2); width: 5.5em; font-size: .9375rem; }
 /* A new role */
 #describe label { font-weight: 650; }
 textarea { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; border: 1px solid var(--edge); border-radius: 2px; background: #fff; resize: vertical; }
@@ -242,11 +236,8 @@ main .chips li button:hover { background: var(--track); color: var(--ink); }
   .controls > label, .field, .controls select { min-width: 0; width: 100%; }
   .field { grid-column: 1 / -1; }
   .sheet { left: 16px; right: 16px; width: auto; }
-  .top ul { display: grid; grid-template-columns: 1.15fr .85fr 1.3fr; gap: 12px; }
-  .top nav a { display: block; }
-  .top nav a span { display: block; font-size: .8125rem; white-space: nowrap; }
+  .top ul { gap: 28px; }
   .panel { padding: 16px 14px; }
-  #assumptions { grid-template-columns: 1fr; }
   th, td { padding: 7px 8px; font-size: .9375rem; }
   thead th { font-size: .8125rem; }
   .bar-col { display: none; }
