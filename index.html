@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workforce Scenario Planner</title>
+<meta name="description" content="Do we have the people for where the business is going? Change a scenario and see whether to hire, retrain or move people, what it costs and why.">
+<!-- Only this site, the AI library and the AI model host can be reached. There is nowhere to send what is typed. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4a38'/%3E%3Cpath d='M6 9c10 0 10 7 20 7M6 23c10 0 10-7 20-7' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="shell">
+  <nav class="rail" aria-label="Screens">
+    <p class="brand">Workforce Scenario Planner</p>
+    <ul>
+      <li><a href="#view=overview" data-view="overview">Overview</a></li>
+      <li><a href="#view=compare" data-view="compare">Compare</a></li>
+      <li><a href="#view=plan" data-view="plan">Plan</a></li>
+      <li><a href="#view=role" data-view="role">New role</a></li>
+      <li><a href="#view=scenario" data-view="scenario">Scenario</a></li>
+    </ul>
+    <p class="fine">Norrvane Group is a made-up company with 7,500 people at 150 sites in 40 countries.</p>
+  </nav>
+
+  <div class="page">
+    <header class="bar">
+      <p id="summary">Loading the scenario</p>
+      <a class="button second" href="#view=scenario" data-view="scenario" id="change">Change scenario</a>
+    </header>
+
+    <main id="main">
+
+      <section class="view" id="view-overview" aria-labelledby="headline">
+        <h1 id="headline" tabindex="-1">Loading</h1>
+        <p class="lead" id="reason"></p>
+
+        <div id="coverage">
+          <div id="units" role="img"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+
+        <div class="panel" id="recommend">
+          <h2 id="recommend-title"></h2>
+          <dl class="facts" id="facts"></dl>
+          <div class="actions">
+            <a class="button" href="#view=plan" data-view="plan">See who moves where</a>
+            <a class="button second" href="#view=compare" data-view="compare">Compare with other options</a>
+          </div>
+        </div>
+
+        <div id="why-box">
+          <h2 id="why-title">Where the shortfall comes from</h2>
+          <div id="why"></div>
+        </div>
+
+        <p class="hint">This is an example. <a href="#view=scenario" data-view="scenario">Set your own growth, countries, time and budget</a>, or <a href="#view=role" data-view="role">describe a role that doesn't exist yet</a>.</p>
+      </section>
+
+      <section class="view" id="view-compare" aria-labelledby="compare-title" hidden>
+        <h1 id="compare-title" tabindex="-1">Which approach is best?</h1>
+        <p class="lead" id="verdict"></p>
+        <div id="ways" role="radiogroup" aria-labelledby="compare-title"></div>
+
+        <h2>How far each budget goes</h2>
+        <p class="note">Roles covered at each budget. Click the chart to try a budget.</p>
+        <div id="curve"></div>
+
+        <details class="more" id="drivers">
+          <summary>What drives the results?</summary>
+          <p class="note" id="tests-note"></p>
+          <div id="tests"></div>
+        </details>
+      </section>
+
+      <section class="view" id="view-plan" aria-labelledby="plan-title" hidden>
+        <h1 id="plan-title" tabindex="-1">Who fills the roles</h1>
+        <div class="switch" id="switch" role="radiogroup" aria-label="Approach"></div>
+
+        <div id="first" role="group" aria-labelledby="first-label" hidden>
+          <p id="first-label">Are some roles urgent? Choose them and they are filled first.</p>
+          <div id="first-roles"></div>
+        </div>
+
+        <h2>From current roles to new roles</h2>
+        <p class="note" id="flow-note"></p>
+        <div id="flow"></div>
+
+        <h2>Steps to take</h2>
+        <p class="note">Open a step to see how its cost was calculated.</p>
+        <div id="steps"></div>
+
+        <details class="more">
+          <summary>Roles needed by country</summary>
+          <div class="scroll" id="gaps" tabindex="0" role="region" aria-label="Roles needed by country"></div>
+        </details>
+      </section>
+
+      <section class="view" id="view-role" aria-labelledby="role-title" hidden>
+        <h1 id="role-title" tabindex="-1">Plan a role that doesn't exist yet</h1>
+        <p class="lead">Describe the work in English. A small AI model finds which current jobs come closest.</p>
+        <p class="note">It runs on your device, so your text is never sent anywhere. The first use downloads about 23 MB.</p>
+        <form id="describe" class="panel">
+          <label for="description">What will this person do?</label>
+          <textarea id="description" rows="3" maxlength="600"></textarea>
+          <div class="actions">
+            <button type="submit" id="find">Find who comes close</button>
+            <span class="examples">Or try: <span id="examples"></span></span>
+          </div>
+          <p id="describe-status" role="status"></p>
+        </form>
+        <div id="match" hidden></div>
+      </section>
+
+      <section class="view" id="view-scenario" aria-labelledby="scenario-title" hidden>
+        <h1 id="scenario-title" tabindex="-1">Set your scenario</h1>
+        <p class="lead">Every screen updates as you change these.</p>
+        <form id="scenario">
+          <fieldset>
+            <legend>Which part of the business grows?</legend>
+            <div class="options" id="areas"></div>
+          </fieldset>
+          <fieldset>
+            <legend>By how much?</legend>
+            <div class="range"><input id="growth-slider" type="range" min="0" max="50" aria-label="Growth slider"><span class="unit"><input id="growth" type="number" min="0" max="50" aria-label="Growth in percent">%</span></div>
+          </fieldset>
+          <fieldset>
+            <legend>Where?</legend>
+            <div class="options" id="countries"></div>
+            <button type="button" class="quiet" id="all-countries">Select all countries</button>
+          </fieldset>
+          <fieldset>
+            <legend>Within how long?</legend>
+            <div class="range"><input id="months-slider" type="range" min="3" max="36" aria-label="Months slider"><span class="unit"><input id="months" type="number" min="3" max="36" aria-label="Months">months</span></div>
+          </fieldset>
+          <fieldset>
+            <legend>With what budget?</legend>
+            <div class="range"><input id="budget-slider" type="range" min="0" max="3000000" step="25000" aria-label="Budget slider"><span class="unit wide">€<input id="budget" type="text" inputmode="numeric" autocomplete="off" aria-label="Budget in euros"></span></div>
+            <p class="note">For recruiting, training and moving. Salaries are not included.</p>
+          </fieldset>
+        </form>
+
+        <details class="more" id="assumptions-box">
+          <summary>Assumptions behind the numbers</summary>
+          <p class="note">These values are made up for the example. A real rollout would use the company's own.</p>
+          <form id="assumptions"></form>
+          <button type="button" class="quiet" id="reset">Reset assumptions</button>
+        </details>
+
+        <div class="result">
+          <p id="preview" role="status"></p>
+          <a class="button" href="#view=overview" data-view="overview">See results</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>All companies, people and figures here are made up. The tool plans for teams, holds no names and never scores a person. Real use would need the company's own data, a data protection review and the works council's agreement.</p>
+    </footer>
+  </div>
+</div>
+
+<div id="tip" role="tooltip" hidden></div>
+<noscript>This app needs JavaScript.</noscript>
+</body>
+</html>

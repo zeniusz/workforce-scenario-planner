@@ -1,0 +1,1483 @@
+{
+ "company": "Norrvane Group",
+ "areas": [
+  {
+   "id": "automation",
+   "name": "Automation"
+  },
+  {
+   "id": "semiconductor",
+   "name": "Semiconductor equipment"
+  },
+  {
+   "id": "hydrogen",
+   "name": "Hydrogen compression"
+  },
+  {
+   "id": "digital",
+   "name": "Digital services"
+  }
+ ],
+ "skills": [
+  {
+   "id": "machining",
+   "name": "CNC machining",
+   "about": "Set up and run computer-controlled mills and lathes to cut metal parts",
+   "terms": "milling, turning, lathe, Heidenhain, Fanuc"
+  },
+  {
+   "id": "grinding",
+   "name": "Precision grinding",
+   "about": "Grind and lap metal surfaces to very tight tolerances",
+   "terms": "lapping, honing, polishing, surface finish"
+  },
+  {
+   "id": "welding",
+   "name": "Welding",
+   "about": "Join metal parts by TIG, MIG or orbital welding",
+   "terms": "TIG, MIG, orbital, brazing, weld seams"
+  },
+  {
+   "id": "assembly",
+   "name": "Mechanical assembly",
+   "about": "Put together mechanical units from parts and check they fit",
+   "terms": "fitting, bolting, torque, building units, sub-assemblies"
+  },
+  {
+   "id": "tooling",
+   "name": "Tool and fixture making",
+   "about": "Make moulds, cutting tools and clamping fixtures for production",
+   "terms": "jigs, moulds, dies, clamping devices"
+  },
+  {
+   "id": "blueprint",
+   "name": "Reading technical drawings",
+   "about": "Understand engineering drawings, tolerances and part lists",
+   "terms": "drawings, tolerances, ISO GPS, parts list"
+  },
+  {
+   "id": "metrology",
+   "name": "Dimensional measurement",
+   "about": "Measure parts with gauges and coordinate measuring machines",
+   "terms": "gauges, calipers, CMM, inspection report"
+  },
+  {
+   "id": "lean",
+   "name": "Lean production",
+   "about": "Improve production flow, cut waste and run shop floor improvement",
+   "terms": "Kaizen, 5S, value stream, waste, continuous improvement"
+  },
+  {
+   "id": "maintenance",
+   "name": "Machine maintenance",
+   "about": "Service and repair production machines and plan preventive maintenance",
+   "terms": "repairs, servicing, spare parts, downtime, lubrication"
+  },
+  {
+   "id": "electrical",
+   "name": "Electrical installation",
+   "about": "Wire control cabinets, motors and machines safely",
+   "terms": "wiring, control cabinet, motors, circuit diagrams"
+  },
+  {
+   "id": "electronics",
+   "name": "Electronics assembly and repair",
+   "about": "Solder, assemble and repair circuit boards and electronic units",
+   "terms": "circuit boards, soldering, PCB, oscilloscope"
+  },
+  {
+   "id": "fault_finding",
+   "name": "Fault finding",
+   "about": "Find the cause of technical breakdowns and fix them",
+   "terms": "troubleshooting, root cause, breakdown, diagnosis, faults"
+  },
+  {
+   "id": "materials",
+   "name": "Materials and surface treatment",
+   "about": "Choose metals, plastics and coatings and treat their surfaces",
+   "terms": "steel, alloys, coatings, heat treatment, corrosion"
+  },
+  {
+   "id": "cad",
+   "name": "3D CAD design",
+   "about": "Design parts and assemblies in 3D modelling software",
+   "terms": "SolidWorks, CATIA, Inventor, 3D models, draughting"
+  },
+  {
+   "id": "fea",
+   "name": "Structural simulation",
+   "about": "Calculate stress and vibration in parts with finite element analysis",
+   "terms": "Ansys, finite elements, stress, vibration, fatigue"
+  },
+  {
+   "id": "fluid",
+   "name": "Fluid dynamics",
+   "about": "Calculate gas flow, pressure and heat in machines",
+   "terms": "CFD, gas flow, thermodynamics, pressure drop, heat transfer"
+  },
+  {
+   "id": "valves",
+   "name": "Compressor valve technology",
+   "about": "Design and select valves for reciprocating compressors",
+   "terms": "valve plates, suction and discharge valves, spring loads"
+  },
+  {
+   "id": "compressor",
+   "name": "Compressor operation and overhaul",
+   "about": "Run, inspect and overhaul industrial gas compressors",
+   "terms": "reciprocating, screw compressor, pistons, gas engines"
+  },
+  {
+   "id": "pneumatics",
+   "name": "Pneumatics and hydraulics",
+   "about": "Work with compressed air and hydraulic circuits, cylinders and valves",
+   "terms": "compressed air, hydraulics, cylinders, air pressure"
+  },
+  {
+   "id": "sealing",
+   "name": "Seals and wear parts",
+   "about": "Select packings, rings and lubrication to limit leakage and wear",
+   "terms": "gaskets, piston rings, packings, leaks, friction"
+  },
+  {
+   "id": "product_dev",
+   "name": "Product development",
+   "about": "Take a new product from concept through prototypes to series production",
+   "terms": "prototypes, concept, innovation, series launch"
+  },
+  {
+   "id": "testing",
+   "name": "Testing and lab work",
+   "about": "Plan tests, run test rigs and report the results",
+   "terms": "test bench, experiments, measurements, trials, validation"
+  },
+  {
+   "id": "plc",
+   "name": "PLC programming",
+   "about": "Program industrial controllers that run machines and production lines",
+   "terms": "Siemens, TIA Portal, Beckhoff, controllers, ladder logic"
+  },
+  {
+   "id": "robotics",
+   "name": "Industrial robot programming",
+   "about": "Program, teach and integrate robot arms in production cells",
+   "terms": "robot arm, KUKA, ABB, pick and place, gripper"
+  },
+  {
+   "id": "motion",
+   "name": "Motion control and drives",
+   "about": "Size and tune servo motors, drives and precise positioning axes",
+   "terms": "servo, linear axes, drives, positioning"
+  },
+  {
+   "id": "sensors",
+   "name": "Sensors and instrumentation",
+   "about": "Select, connect and calibrate sensors and measuring instruments",
+   "terms": "measuring instruments, transmitters, calibration, probes"
+  },
+  {
+   "id": "embedded",
+   "name": "Embedded software",
+   "about": "Write firmware in C for microcontrollers and devices",
+   "terms": "firmware, microcontroller, C code, real-time"
+  },
+  {
+   "id": "vision",
+   "name": "Machine vision",
+   "about": "Use cameras and image processing to inspect or guide products",
+   "terms": "camera, image recognition, optical inspection, defects"
+  },
+  {
+   "id": "commissioning",
+   "name": "Machine commissioning",
+   "about": "Start up new machines at the customer's site and hand them over",
+   "terms": "start-up, installation at site, handover, acceptance test"
+  },
+  {
+   "id": "machine_safety",
+   "name": "Machine safety",
+   "about": "Assess machine risks and design guards and safety functions",
+   "terms": "guards, emergency stop, risk assessment, CE marking"
+  },
+  {
+   "id": "fieldbus",
+   "name": "Industrial networks",
+   "about": "Connect machines and controllers over industrial Ethernet and fieldbus",
+   "terms": "Profinet, EtherCAT, Modbus, OPC UA"
+  },
+  {
+   "id": "vacuum",
+   "name": "Vacuum technology",
+   "about": "Build and run vacuum chambers, pumps and leak tests",
+   "terms": "leak test, vacuum chamber, pumps, helium"
+  },
+  {
+   "id": "cleanroom",
+   "name": "Cleanroom work",
+   "about": "Work in a cleanroom with correct clothing, handling and particle rules",
+   "terms": "gowning, ISO class, particles, laminar flow, ultra-clean"
+  },
+  {
+   "id": "gas_handling",
+   "name": "Process gas control",
+   "about": "Meter and control very pure or hazardous gases with precise flow",
+   "terms": "mass flow controller, specialty gases, dosing"
+  },
+  {
+   "id": "contamination",
+   "name": "Contamination control",
+   "about": "Keep particles and residues off sensitive parts and prove it",
+   "terms": "cleanliness, residues, purity, particle count"
+  },
+  {
+   "id": "process_dev",
+   "name": "Process engineering",
+   "about": "Develop, stabilise and scale up a manufacturing process",
+   "terms": "yield, scale-up, recipes, process stability"
+  },
+  {
+   "id": "statistics",
+   "name": "Statistical process control",
+   "about": "Use statistics to track process variation and capability",
+   "terms": "control charts, Six Sigma, capability, scrap rate, sampling"
+  },
+  {
+   "id": "hydrogen",
+   "name": "Hydrogen systems",
+   "about": "Design and service equipment that compresses, stores or fuels hydrogen",
+   "terms": "H2, electrolyser, fuel cell, filling station, tanks"
+  },
+  {
+   "id": "atex",
+   "name": "Explosion protection",
+   "about": "Design equipment for explosive atmospheres and apply ATEX rules",
+   "terms": "explosive atmosphere, ignition, Ex zones, IECEx"
+  },
+  {
+   "id": "pressure_rules",
+   "name": "Pressure equipment rules",
+   "about": "Apply the codes for pressure vessels and high-pressure equipment",
+   "terms": "pressure vessel, PED, ASME, high-pressure"
+  },
+  {
+   "id": "certification",
+   "name": "Product certification",
+   "about": "Bring a product through approval with a certification body",
+   "terms": "approval, notified body, TÜV, conformity, standards"
+  },
+  {
+   "id": "process_safety",
+   "name": "Process safety analysis",
+   "about": "Analyse hazards such as gas release and fire and set protective measures",
+   "terms": "HAZOP, SIL, gas release, hazards"
+  },
+  {
+   "id": "python",
+   "name": "Python programming",
+   "about": "Write Python scripts and services",
+   "terms": "scripts, pandas, coding, automation scripts"
+  },
+  {
+   "id": "ml",
+   "name": "Machine learning",
+   "about": "Train and evaluate models that predict or classify from data",
+   "terms": "neural networks, forecasting, models, artificial intelligence"
+  },
+  {
+   "id": "analysis",
+   "name": "Data analysis",
+   "about": "Explore data, build reports and explain what the numbers mean",
+   "terms": "dashboards, Power BI, Excel, reports, KPIs"
+  },
+  {
+   "id": "sql",
+   "name": "Databases and SQL",
+   "about": "Model, query and maintain relational databases",
+   "terms": "databases, queries, data warehouse, tables"
+  },
+  {
+   "id": "cloud",
+   "name": "Cloud platforms",
+   "about": "Run applications and data services on Azure or AWS",
+   "terms": "Azure, AWS, servers, Kubernetes, hosting"
+  },
+  {
+   "id": "iot",
+   "name": "Connected devices",
+   "about": "Connect machines to the internet and stream their data securely",
+   "terms": "gateways, MQTT, telemetry, connected machines"
+  },
+  {
+   "id": "condition",
+   "name": "Condition monitoring",
+   "about": "Use vibration, temperature and other machine data to predict failures",
+   "terms": "vibration, wear prediction, predictive maintenance, alarms"
+  },
+  {
+   "id": "cyber",
+   "name": "Cyber security",
+   "about": "Protect systems, networks and data from attacks",
+   "terms": "hackers, firewall, encryption, access rights"
+  },
+  {
+   "id": "web",
+   "name": "Web application development",
+   "about": "Build browser-based applications and their interfaces",
+   "terms": "app, website, front end, JavaScript, portal"
+  },
+  {
+   "id": "ux",
+   "name": "User research and interface design",
+   "about": "Learn what users need and design screens they can use",
+   "terms": "user interviews, usability, wireframes, prototypes on screen"
+  },
+  {
+   "id": "project",
+   "name": "Project management",
+   "about": "Plan and lead projects with a budget, schedule and several teams",
+   "terms": "programme, roll-out, milestones, budget, stakeholders"
+  },
+  {
+   "id": "customer",
+   "name": "Customer advice",
+   "about": "Understand a customer's problem and advise them on a solution",
+   "terms": "consulting, client meetings, requirements, recommendations"
+  },
+  {
+   "id": "sales",
+   "name": "Technical sales",
+   "about": "Win orders for technical products and look after key accounts",
+   "terms": "deals, offers, key accounts, quotations, revenue"
+  },
+  {
+   "id": "negotiation",
+   "name": "Negotiation and contracts",
+   "about": "Negotiate terms and close contracts",
+   "terms": "contracts, terms, prices, bargaining"
+  },
+  {
+   "id": "purchasing",
+   "name": "Purchasing",
+   "about": "Select suppliers, compare offers and order materials",
+   "terms": "suppliers, sourcing, orders, quotations"
+  },
+  {
+   "id": "planning",
+   "name": "Production planning",
+   "about": "Schedule orders, capacity and materials for a factory",
+   "terms": "schedule, capacity, order sequence, missing material"
+  },
+  {
+   "id": "logistics",
+   "name": "Warehouse and logistics",
+   "about": "Receive, store, pick and ship goods",
+   "terms": "forklift, stock, shipping, packing, deliveries"
+  },
+  {
+   "id": "erp",
+   "name": "ERP systems",
+   "about": "Work with SAP or a similar business system",
+   "terms": "SAP, S/4HANA, master data"
+  },
+  {
+   "id": "quality",
+   "name": "Quality management",
+   "about": "Run a quality management system and handle complaints",
+   "terms": "ISO 9001, complaints, corrective action, 8D"
+  },
+  {
+   "id": "audits",
+   "name": "Auditing",
+   "about": "Audit processes and suppliers against a standard",
+   "terms": "supplier audit, compliance checks, findings"
+  },
+  {
+   "id": "finance",
+   "name": "Financial planning",
+   "about": "Plan budgets, forecast and control costs",
+   "terms": "budget, forecast, cost control, business case"
+  },
+  {
+   "id": "accounting",
+   "name": "Accounting",
+   "about": "Book transactions and prepare financial statements",
+   "terms": "bookkeeping, invoices, month-end, balance sheet, annual report"
+  },
+  {
+   "id": "hr",
+   "name": "HR advice",
+   "about": "Advise managers and employees on people matters and labour law",
+   "terms": "employment contracts, labour law, employee relations, policies"
+  },
+  {
+   "id": "recruiting",
+   "name": "Recruiting",
+   "about": "Find, interview and hire people",
+   "terms": "hiring, interviews, job adverts, candidates"
+  },
+  {
+   "id": "training",
+   "name": "Training and coaching",
+   "about": "Teach colleagues and design learning programmes",
+   "terms": "workshops, teaching, onboarding, learning, coaching"
+  },
+  {
+   "id": "comms",
+   "name": "Communication and content",
+   "about": "Write and publish clear content for employees or customers",
+   "terms": "intranet, newsletter, stories, messages, social media"
+  },
+  {
+   "id": "it_support",
+   "name": "IT user support",
+   "about": "Help colleagues with computers, accounts and software",
+   "terms": "helpdesk, laptop, password, printer, software problems"
+  },
+  {
+   "id": "leadership",
+   "name": "Team leadership",
+   "about": "Lead a team, set priorities and develop people",
+   "terms": "team leader, supervising, feedback, shift"
+  },
+  {
+   "id": "documentation",
+   "name": "Technical documentation",
+   "about": "Write manuals, instructions and technical records",
+   "terms": "manuals, instructions, handbooks, records"
+  },
+  {
+   "id": "hse",
+   "name": "Workplace safety",
+   "about": "Prevent accidents and protect health and the environment at work",
+   "terms": "accident prevention, protective equipment, ISO 45001, environment"
+  },
+  {
+   "id": "scheduling",
+   "name": "Service scheduling",
+   "about": "Plan field technicians' visits, parts and travel",
+   "terms": "technician visits, dispatch, appointments, travel"
+  }
+ ],
+ "roles": [
+  {
+   "id": "machinist",
+   "name": "CNC machinist",
+   "area": null,
+   "pay": 44000,
+   "hireMonths": 3,
+   "skills": {
+    "machining": 4,
+    "blueprint": 3,
+    "metrology": 3,
+    "tooling": 2,
+    "lean": 2
+   }
+  },
+  {
+   "id": "grinder",
+   "name": "Precision grinder",
+   "area": null,
+   "pay": 43000,
+   "hireMonths": 3,
+   "skills": {
+    "grinding": 4,
+    "metrology": 3,
+    "blueprint": 3,
+    "materials": 2,
+    "machining": 2
+   }
+  },
+  {
+   "id": "toolmaker",
+   "name": "Toolmaker",
+   "area": null,
+   "pay": 48000,
+   "hireMonths": 4,
+   "skills": {
+    "tooling": 4,
+    "machining": 3,
+    "blueprint": 3,
+    "grinding": 2,
+    "fault_finding": 2
+   }
+  },
+  {
+   "id": "welder",
+   "name": "Welder",
+   "area": null,
+   "pay": 43000,
+   "hireMonths": 3,
+   "skills": {
+    "welding": 4,
+    "blueprint": 3,
+    "materials": 2,
+    "assembly": 2,
+    "pressure_rules": 1
+   }
+  },
+  {
+   "id": "assembler",
+   "name": "Assembly technician",
+   "area": null,
+   "pay": 40000,
+   "hireMonths": 2,
+   "skills": {
+    "assembly": 4,
+    "blueprint": 3,
+    "pneumatics": 2,
+    "lean": 2,
+    "electrical": 1,
+    "metrology": 1
+   }
+  },
+  {
+   "id": "maintenance_tech",
+   "name": "Maintenance technician",
+   "area": null,
+   "pay": 50000,
+   "hireMonths": 4,
+   "skills": {
+    "maintenance": 4,
+    "fault_finding": 4,
+    "electrical": 3,
+    "pneumatics": 3,
+    "assembly": 2,
+    "sensors": 2,
+    "machine_safety": 2,
+    "plc": 1
+   }
+  },
+  {
+   "id": "electronics_tech",
+   "name": "Electronics technician",
+   "area": null,
+   "pay": 48000,
+   "hireMonths": 4,
+   "skills": {
+    "electronics": 4,
+    "fault_finding": 3,
+    "electrical": 3,
+    "assembly": 2,
+    "sensors": 2,
+    "testing": 2,
+    "embedded": 1
+   }
+  },
+  {
+   "id": "service_tech",
+   "name": "Field service technician",
+   "area": null,
+   "pay": 54000,
+   "hireMonths": 4,
+   "skills": {
+    "compressor": 4,
+    "valves": 3,
+    "maintenance": 3,
+    "fault_finding": 3,
+    "pneumatics": 2,
+    "customer": 2,
+    "commissioning": 2,
+    "documentation": 1,
+    "condition": 1
+   }
+  },
+  {
+   "id": "overhaul_tech",
+   "name": "Overhaul technician",
+   "area": null,
+   "pay": 47000,
+   "hireMonths": 3,
+   "skills": {
+    "compressor": 3,
+    "assembly": 3,
+    "valves": 3,
+    "maintenance": 3,
+    "sealing": 2,
+    "fault_finding": 2,
+    "blueprint": 2
+   }
+  },
+  {
+   "id": "warehouse",
+   "name": "Warehouse operative",
+   "area": null,
+   "pay": 36000,
+   "hireMonths": 2,
+   "skills": {
+    "logistics": 4,
+    "erp": 2,
+    "lean": 1,
+    "hse": 1
+   }
+  },
+  {
+   "id": "inspector",
+   "name": "Quality inspector",
+   "area": null,
+   "pay": 45000,
+   "hireMonths": 3,
+   "skills": {
+    "metrology": 4,
+    "blueprint": 3,
+    "quality": 2,
+    "statistics": 2,
+    "documentation": 2,
+    "assembly": 1
+   }
+  },
+  {
+   "id": "lab_tech",
+   "name": "Test lab technician",
+   "area": null,
+   "pay": 50000,
+   "hireMonths": 4,
+   "skills": {
+    "testing": 4,
+    "sensors": 3,
+    "pneumatics": 2,
+    "analysis": 2,
+    "fault_finding": 2,
+    "documentation": 2,
+    "electrical": 2,
+    "assembly": 2
+   }
+  },
+  {
+   "id": "shift_lead",
+   "name": "Shift leader",
+   "area": null,
+   "pay": 56000,
+   "hireMonths": 4,
+   "skills": {
+    "leadership": 4,
+    "lean": 3,
+    "planning": 2,
+    "hse": 2,
+    "machining": 2
+   }
+  },
+  {
+   "id": "design_eng",
+   "name": "Mechanical design engineer",
+   "area": null,
+   "pay": 64000,
+   "hireMonths": 5,
+   "skills": {
+    "cad": 4,
+    "product_dev": 3,
+    "blueprint": 3,
+    "materials": 2,
+    "fea": 2,
+    "pneumatics": 2,
+    "testing": 1,
+    "customer": 1
+   }
+  },
+  {
+   "id": "valve_eng",
+   "name": "Compressor valve engineer",
+   "area": null,
+   "pay": 70000,
+   "hireMonths": 6,
+   "skills": {
+    "valves": 4,
+    "fluid": 4,
+    "compressor": 3,
+    "fea": 3,
+    "cad": 2,
+    "testing": 2,
+    "pressure_rules": 2
+   }
+  },
+  {
+   "id": "simulation_eng",
+   "name": "Simulation engineer",
+   "area": null,
+   "pay": 72000,
+   "hireMonths": 6,
+   "skills": {
+    "fea": 4,
+    "fluid": 3,
+    "cad": 2,
+    "python": 2,
+    "analysis": 2
+   }
+  },
+  {
+   "id": "manufacturing_eng",
+   "name": "Manufacturing engineer",
+   "area": null,
+   "pay": 62000,
+   "hireMonths": 5,
+   "skills": {
+    "process_dev": 3,
+    "lean": 3,
+    "statistics": 3,
+    "machining": 2,
+    "cad": 2,
+    "project": 2,
+    "analysis": 2
+   }
+  },
+  {
+   "id": "planner",
+   "name": "Production planner",
+   "area": null,
+   "pay": 50000,
+   "hireMonths": 3,
+   "skills": {
+    "planning": 4,
+    "erp": 3,
+    "lean": 2,
+    "analysis": 2,
+    "logistics": 2
+   }
+  },
+  {
+   "id": "buyer",
+   "name": "Buyer",
+   "area": null,
+   "pay": 54000,
+   "hireMonths": 4,
+   "skills": {
+    "purchasing": 4,
+    "negotiation": 3,
+    "erp": 2,
+    "analysis": 1,
+    "materials": 1
+   }
+  },
+  {
+   "id": "quality_eng",
+   "name": "Quality engineer",
+   "area": null,
+   "pay": 60000,
+   "hireMonths": 5,
+   "skills": {
+    "quality": 4,
+    "audits": 3,
+    "statistics": 3,
+    "documentation": 3,
+    "metrology": 2,
+    "certification": 1
+   }
+  },
+  {
+   "id": "hse_specialist",
+   "name": "Workplace safety specialist",
+   "area": null,
+   "pay": 58000,
+   "hireMonths": 4,
+   "skills": {
+    "hse": 4,
+    "audits": 2,
+    "process_safety": 2,
+    "training": 2,
+    "documentation": 2,
+    "machine_safety": 2
+   }
+  },
+  {
+   "id": "sales_eng",
+   "name": "Sales engineer",
+   "area": null,
+   "pay": 68000,
+   "hireMonths": 5,
+   "skills": {
+    "sales": 4,
+    "customer": 4,
+    "negotiation": 3,
+    "compressor": 2,
+    "pneumatics": 2,
+    "cad": 1
+   }
+  },
+  {
+   "id": "service_coordinator",
+   "name": "Service coordinator",
+   "area": null,
+   "pay": 46000,
+   "hireMonths": 3,
+   "skills": {
+    "scheduling": 4,
+    "customer": 3,
+    "erp": 2,
+    "planning": 2,
+    "documentation": 1
+   }
+  },
+  {
+   "id": "project_manager",
+   "name": "Project manager",
+   "area": null,
+   "pay": 72000,
+   "hireMonths": 5,
+   "skills": {
+    "project": 4,
+    "leadership": 3,
+    "negotiation": 2,
+    "finance": 2,
+    "customer": 2
+   }
+  },
+  {
+   "id": "it_specialist",
+   "name": "IT support specialist",
+   "area": null,
+   "pay": 48000,
+   "hireMonths": 3,
+   "skills": {
+    "it_support": 4,
+    "erp": 2,
+    "documentation": 2,
+    "cyber": 1,
+    "training": 1
+   }
+  },
+  {
+   "id": "erp_specialist",
+   "name": "ERP specialist",
+   "area": null,
+   "pay": 64000,
+   "hireMonths": 5,
+   "skills": {
+    "erp": 4,
+    "sql": 3,
+    "analysis": 3,
+    "project": 2,
+    "training": 2,
+    "web": 1
+   }
+  },
+  {
+   "id": "controller",
+   "name": "Financial controller",
+   "area": null,
+   "pay": 64000,
+   "hireMonths": 4,
+   "skills": {
+    "finance": 4,
+    "accounting": 3,
+    "analysis": 3,
+    "erp": 2
+   }
+  },
+  {
+   "id": "accountant",
+   "name": "Accountant",
+   "area": null,
+   "pay": 50000,
+   "hireMonths": 3,
+   "skills": {
+    "accounting": 4,
+    "finance": 2,
+    "erp": 2,
+    "documentation": 1
+   }
+  },
+  {
+   "id": "hr_partner",
+   "name": "HR partner",
+   "area": null,
+   "pay": 60000,
+   "hireMonths": 4,
+   "skills": {
+    "hr": 4,
+    "recruiting": 3,
+    "training": 2,
+    "comms": 2,
+    "analysis": 1
+   }
+  },
+  {
+   "id": "comms_specialist",
+   "name": "Communications specialist",
+   "area": null,
+   "pay": 54000,
+   "hireMonths": 4,
+   "skills": {
+    "comms": 4,
+    "web": 2,
+    "project": 2,
+    "ux": 1
+   }
+  },
+  {
+   "id": "mechatronics_tech",
+   "name": "Mechatronics technician",
+   "area": "automation",
+   "pay": 50000,
+   "hireMonths": 4,
+   "skills": {
+    "electrical": 3,
+    "assembly": 3,
+    "sensors": 3,
+    "pneumatics": 3,
+    "fault_finding": 3,
+    "plc": 2
+   }
+  },
+  {
+   "id": "robotics_tech",
+   "name": "Robotics technician",
+   "area": "automation",
+   "pay": 54000,
+   "hireMonths": 5,
+   "skills": {
+    "robotics": 4,
+    "fault_finding": 3,
+    "machine_safety": 3,
+    "electrical": 2,
+    "maintenance": 2,
+    "plc": 2
+   }
+  },
+  {
+   "id": "commissioning_eng",
+   "name": "Commissioning engineer",
+   "area": "automation",
+   "pay": 62000,
+   "hireMonths": 5,
+   "skills": {
+    "commissioning": 4,
+    "fault_finding": 3,
+    "plc": 2,
+    "sensors": 2,
+    "customer": 2,
+    "documentation": 2
+   }
+  },
+  {
+   "id": "controls_dev",
+   "name": "Controls software developer",
+   "area": "automation",
+   "pay": 70000,
+   "hireMonths": 6,
+   "skills": {
+    "plc": 4,
+    "fieldbus": 3,
+    "commissioning": 2,
+    "motion": 2,
+    "embedded": 2
+   }
+  },
+  {
+   "id": "motion_eng",
+   "name": "Motion application engineer",
+   "area": "automation",
+   "pay": 68000,
+   "hireMonths": 5,
+   "skills": {
+    "motion": 4,
+    "customer": 3,
+    "pneumatics": 3,
+    "cad": 2,
+    "commissioning": 2
+   }
+  },
+  {
+   "id": "vision_eng",
+   "name": "Machine vision engineer",
+   "area": "automation",
+   "pay": 72000,
+   "hireMonths": 6,
+   "skills": {
+    "vision": 4,
+    "python": 3,
+    "sensors": 3,
+    "ml": 2,
+    "testing": 2
+   }
+  },
+  {
+   "id": "cleanroom_tech",
+   "name": "Cleanroom technician",
+   "area": "semiconductor",
+   "pay": 46000,
+   "hireMonths": 3,
+   "skills": {
+    "cleanroom": 4,
+    "assembly": 3,
+    "contamination": 3,
+    "blueprint": 2,
+    "metrology": 2
+   }
+  },
+  {
+   "id": "semi_process_eng",
+   "name": "Process engineer, semiconductor",
+   "area": "semiconductor",
+   "pay": 70000,
+   "hireMonths": 6,
+   "skills": {
+    "process_dev": 4,
+    "statistics": 3,
+    "contamination": 3,
+    "gas_handling": 2,
+    "analysis": 2
+   }
+  },
+  {
+   "id": "flow_eng",
+   "name": "Gas flow control engineer",
+   "area": "semiconductor",
+   "pay": 72000,
+   "hireMonths": 6,
+   "skills": {
+    "gas_handling": 4,
+    "sensors": 3,
+    "embedded": 3,
+    "pneumatics": 2,
+    "testing": 2
+   }
+  },
+  {
+   "id": "vacuum_eng",
+   "name": "Vacuum engineer",
+   "area": "semiconductor",
+   "pay": 72000,
+   "hireMonths": 7,
+   "skills": {
+    "vacuum": 4,
+    "gas_handling": 3,
+    "testing": 3,
+    "fluid": 2,
+    "materials": 2
+   }
+  },
+  {
+   "id": "h2_service_tech",
+   "name": "Hydrogen service technician",
+   "area": "hydrogen",
+   "pay": 56000,
+   "hireMonths": 4,
+   "skills": {
+    "hydrogen": 3,
+    "compressor": 3,
+    "maintenance": 3,
+    "fault_finding": 3,
+    "process_safety": 2
+   }
+  },
+  {
+   "id": "h2_eng",
+   "name": "Hydrogen systems engineer",
+   "area": "hydrogen",
+   "pay": 74000,
+   "hireMonths": 7,
+   "skills": {
+    "hydrogen": 4,
+    "compressor": 3,
+    "fluid": 3,
+    "pressure_rules": 3,
+    "process_safety": 2
+   }
+  },
+  {
+   "id": "ex_eng",
+   "name": "Explosion protection engineer",
+   "area": "hydrogen",
+   "pay": 70000,
+   "hireMonths": 6,
+   "skills": {
+    "atex": 4,
+    "process_safety": 4,
+    "certification": 3,
+    "testing": 2,
+    "documentation": 2
+   }
+  },
+  {
+   "id": "cert_specialist",
+   "name": "Certification specialist",
+   "area": "hydrogen",
+   "pay": 62000,
+   "hireMonths": 5,
+   "skills": {
+    "certification": 4,
+    "pressure_rules": 3,
+    "documentation": 3,
+    "audits": 2,
+    "quality": 2
+   }
+  },
+  {
+   "id": "monitoring_specialist",
+   "name": "Remote monitoring specialist",
+   "area": "digital",
+   "pay": 56000,
+   "hireMonths": 4,
+   "skills": {
+    "condition": 4,
+    "compressor": 3,
+    "analysis": 3,
+    "customer": 2,
+    "sensors": 2
+   }
+  },
+  {
+   "id": "cloud_dev",
+   "name": "Cloud application developer",
+   "area": "digital",
+   "pay": 72000,
+   "hireMonths": 5,
+   "skills": {
+    "web": 4,
+    "cloud": 3,
+    "sql": 3,
+    "python": 2,
+    "cyber": 2
+   }
+  },
+  {
+   "id": "iot_eng",
+   "name": "Connected devices engineer",
+   "area": "digital",
+   "pay": 72000,
+   "hireMonths": 6,
+   "skills": {
+    "iot": 4,
+    "embedded": 3,
+    "cloud": 3,
+    "sensors": 2,
+    "cyber": 2
+   }
+  },
+  {
+   "id": "data_scientist",
+   "name": "Data scientist",
+   "area": "digital",
+   "pay": 74000,
+   "hireMonths": 5,
+   "skills": {
+    "ml": 4,
+    "python": 4,
+    "analysis": 3,
+    "sql": 3,
+    "condition": 1
+   }
+  }
+ ],
+ "countries": [
+  {
+   "id": "AT",
+   "name": "Austria",
+   "region": "Europe",
+   "payIndex": 1.0,
+   "people": 1010,
+   "hiresPerMonth": 1.1
+  },
+  {
+   "id": "DE",
+   "name": "Germany",
+   "region": "Europe",
+   "payIndex": 1.05,
+   "people": 1330,
+   "hiresPerMonth": 1.5
+  },
+  {
+   "id": "US",
+   "name": "United States",
+   "region": "Americas",
+   "payIndex": 1.25,
+   "people": 940,
+   "hiresPerMonth": 1.0
+  },
+  {
+   "id": "CN",
+   "name": "China",
+   "region": "Asia-Pacific",
+   "payIndex": 0.55,
+   "people": 742,
+   "hiresPerMonth": 0.8
+  },
+  {
+   "id": "IN",
+   "name": "India",
+   "region": "Asia-Pacific",
+   "payIndex": 0.32,
+   "people": 480,
+   "hiresPerMonth": 0.5
+  },
+  {
+   "id": "IT",
+   "name": "Italy",
+   "region": "Europe",
+   "payIndex": 0.82,
+   "people": 390,
+   "hiresPerMonth": 0.4
+  },
+  {
+   "id": "FR",
+   "name": "France",
+   "region": "Europe",
+   "payIndex": 0.92,
+   "people": 220,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "ES",
+   "name": "Spain",
+   "region": "Europe",
+   "payIndex": 0.74,
+   "people": 160,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "CZ",
+   "name": "Czechia",
+   "region": "Europe",
+   "payIndex": 0.58,
+   "people": 230,
+   "hiresPerMonth": 0.3
+  },
+  {
+   "id": "PL",
+   "name": "Poland",
+   "region": "Europe",
+   "payIndex": 0.55,
+   "people": 190,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "HU",
+   "name": "Hungary",
+   "region": "Europe",
+   "payIndex": 0.5,
+   "people": 200,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "RO",
+   "name": "Romania",
+   "region": "Europe",
+   "payIndex": 0.45,
+   "people": 170,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "GB",
+   "name": "United Kingdom",
+   "region": "Europe",
+   "payIndex": 0.98,
+   "people": 130,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "NL",
+   "name": "Netherlands",
+   "region": "Europe",
+   "payIndex": 1.02,
+   "people": 120,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "BE",
+   "name": "Belgium",
+   "region": "Europe",
+   "payIndex": 1.0,
+   "people": 40,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "CH",
+   "name": "Switzerland",
+   "region": "Europe",
+   "payIndex": 1.55,
+   "people": 95,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "SE",
+   "name": "Sweden",
+   "region": "Europe",
+   "payIndex": 0.95,
+   "people": 30,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "NO",
+   "name": "Norway",
+   "region": "Europe",
+   "payIndex": 1.15,
+   "people": 50,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "FI",
+   "name": "Finland",
+   "region": "Europe",
+   "payIndex": 0.93,
+   "people": 12,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "DK",
+   "name": "Denmark",
+   "region": "Europe",
+   "payIndex": 1.15,
+   "people": 12,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "PT",
+   "name": "Portugal",
+   "region": "Europe",
+   "payIndex": 0.58,
+   "people": 30,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "SK",
+   "name": "Slovakia",
+   "region": "Europe",
+   "payIndex": 0.52,
+   "people": 75,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "SI",
+   "name": "Slovenia",
+   "region": "Europe",
+   "payIndex": 0.62,
+   "people": 40,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "HR",
+   "name": "Croatia",
+   "region": "Europe",
+   "payIndex": 0.52,
+   "people": 15,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "TR",
+   "name": "Türkiye",
+   "region": "Europe",
+   "payIndex": 0.42,
+   "people": 70,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "AE",
+   "name": "United Arab Emirates",
+   "region": "Middle East and Africa",
+   "payIndex": 0.8,
+   "people": 85,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "SA",
+   "name": "Saudi Arabia",
+   "region": "Middle East and Africa",
+   "payIndex": 0.75,
+   "people": 55,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "EG",
+   "name": "Egypt",
+   "region": "Middle East and Africa",
+   "payIndex": 0.25,
+   "people": 15,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "ZA",
+   "name": "South Africa",
+   "region": "Middle East and Africa",
+   "payIndex": 0.42,
+   "people": 25,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "NG",
+   "name": "Nigeria",
+   "region": "Middle East and Africa",
+   "payIndex": 0.28,
+   "people": 12,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "BR",
+   "name": "Brazil",
+   "region": "Americas",
+   "payIndex": 0.42,
+   "people": 95,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "MX",
+   "name": "Mexico",
+   "region": "Americas",
+   "payIndex": 0.4,
+   "people": 90,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "AR",
+   "name": "Argentina",
+   "region": "Americas",
+   "payIndex": 0.38,
+   "people": 15,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "CO",
+   "name": "Colombia",
+   "region": "Americas",
+   "payIndex": 0.36,
+   "people": 12,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "CA",
+   "name": "Canada",
+   "region": "Americas",
+   "payIndex": 1.05,
+   "people": 60,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "JP",
+   "name": "Japan",
+   "region": "Asia-Pacific",
+   "payIndex": 0.85,
+   "people": 80,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "KR",
+   "name": "South Korea",
+   "region": "Asia-Pacific",
+   "payIndex": 0.8,
+   "people": 75,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "SG",
+   "name": "Singapore",
+   "region": "Asia-Pacific",
+   "payIndex": 0.98,
+   "people": 50,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "TH",
+   "name": "Thailand",
+   "region": "Asia-Pacific",
+   "payIndex": 0.35,
+   "people": 25,
+   "hiresPerMonth": 0.2
+  },
+  {
+   "id": "AU",
+   "name": "Australia",
+   "region": "Asia-Pacific",
+   "payIndex": 1.1,
+   "people": 25,
+   "hiresPerMonth": 0.2
+  }
+ ]
+}

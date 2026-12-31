@@ -1,0 +1,6 @@
+# Only needed to rebuild the data or run the tests. The app itself needs nothing.
+numpy>=2,<3
+scipy>=1.14
+onnxruntime>=1.20
+tokenizers>=0.21,<1
+playwright>=1.48
