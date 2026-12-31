@@ -1,4 +1,4 @@
-"""How well are job ads and typed scenarios read? Needs the internet for the AI model.
+"""How well are job ads, typed scenarios and questions read? Needs the internet for the AI model.
 
     python tests/eval_reading.py [-v]
 """
@@ -8,7 +8,7 @@ import sys
 from browser import ROOT, browser, serve
 
 SCRIPT = """
-async ([ads, scenarios]) => {
+async ([ads, scenarios, questions]) => {
   const at = (f) => new URL(f, document.baseURI);
   const S = await import(at("js/skills.js"));
   const R = await import(at("js/scenario.js"));
@@ -35,7 +35,17 @@ async ([ads, scenarios]) => {
     delete found.named;
     readScenarios.push(found);
   }
-  return [readAds, readScenarios, catalogue.countries];
+  const E = await import(at("js/engine.js"));
+  const A = await import(at("js/ask.js"));
+  const data = E.prepare(catalogue, await get("teams.json"), matcher);
+  const state = { area: "automation", growth: 0.15, countries: ["AT", "DE", "US"], months: 24, budget: 500000, first: [], extra: [] };
+  const plan = E.makePlan(data, state);
+  const asked = [];
+  for (const q of questions) {
+    const a = await A.understand(q.text, { data, state, plan, embed: S.embed, now: new Date(2026, 11, 31) });
+    asked.push({ kind: a.kind, job: a.job?.id ?? null });
+  }
+  return [readAds, readScenarios, catalogue.countries, asked];
 }
 """
 
@@ -51,11 +61,12 @@ def same(key, want, got):
 def main():
     load = lambda name: json.loads((ROOT / "tests" / name).read_text(encoding="utf-8"))
     ads, scenarios = load("ad_cases.json"), load("scenario_cases.json")["cases"]
+    questions = load("question_cases.json")
     both = ads["tuning"] + ads["final"]
     with serve() as url, browser() as b:
         page = b.new_page()
         page.goto(url)
-        read_ads, read_scenarios, countries = page.evaluate(SCRIPT, [both, scenarios])
+        read_ads, read_scenarios, countries, asked = page.evaluate(SCRIPT, [both, scenarios, questions["tuning"] + questions["final"]])
 
     start = 0
     for group in ("tuning", "final"):
@@ -84,6 +95,17 @@ def main():
         if wrong and "-v" in sys.argv:
             print(f"  {case['text']}: " + ", ".join(f"{k} {got.get(k)} instead of {want.get(k)}" for k in wrong))
     print(f"scenarios: {right}/{len(scenarios)} read fully right; {settings_right}/{settings} settings right")
+
+    start = 0
+    for group in ("tuning", "final"):
+        hits = 0
+        for case, got in zip(questions[group], asked[start:]):
+            hit = got["kind"] == case["kind"] and got["job"] == case.get("job")
+            hits += hit
+            if not hit and "-v" in sys.argv:
+                print(f"  {case['text']}: {got}")
+        start += len(questions[group])
+        print(f"questions, {group}: {hits}/{len(questions[group])} understood")
 
 
 if __name__ == "__main__":

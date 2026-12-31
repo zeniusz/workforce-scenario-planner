@@ -61,7 +61,8 @@ export function readScenario(text, { countries, state, now = new Date() }) {
   // Budget
   const grown = take(re(String.raw`\bbudget\b[^|%\d]{0,25}\bby (${NUMBER}) ?(?:%|per ?cent)`));
   if (take(/\b(halve|cut) the budget( in half| by half)?\b(?! (by|to))/i)) found.budget = state.budget / 2;
-  else if (take(/\bdouble the budget\b/i)) found.budget = state.budget * 2;
+  else if (take(/\bhalf (of )?(the|our|that|this) (budget|money)\b/i)) found.budget = state.budget / 2;
+  else if (take(/\b(double|twice) (the|our) (budget|money)\b/i)) found.budget = state.budget * 2;
   else if (grown) {
     const down = /cut|lower|reduc|shrink|less|decreas/i.test(text.slice(0, text.indexOf("%")));
     found.budget = state.budget * (1 + ((down ? -1 : 1) * toNumber(grown[1])) / 100);
@@ -84,7 +85,7 @@ export function readScenario(text, { countries, state, now = new Date() }) {
   }
 
   // Growth
-  const percent = take(re(String.raw`(-|−)?\b(${NUMBER}) ?(?:%|per ?cent\b)(?: growth| more| bigger)?( (?:a|per|each|every) year| annually| yearly| p\.a\.)?`));
+  const percent = take(re(String.raw`(-|−)?\b(${NUMBER}) ?(?:%|per ?cent\b)(?! of (?:the|all|our) (?:roles|jobs|positions|people|gap))(?: growth| more| bigger)?( (?:a|per|each|every) year| annually| yearly| p\.a\.)?`));
   let yearly = false;
   if (percent) {
     const near = text.toLowerCase();
@@ -107,6 +108,7 @@ export function readScenario(text, { countries, state, now = new Date() }) {
     found.months = (+until[3] - now.getFullYear()) * 12 + month - (now.getMonth() + (now.getDate() > 15 ? 1 : 0));
     if (found.months < 1) { delete found.months; notes.push(`${until[3]} is too soon to plan for.`); }
   } else if (take(/\bnext year\b/i)) found.months = 12;
+  else if (take(/\b(another|one more|an extra) year\b/i)) found.months = state.months + 12;
   if (yearly && found.growth) found.growth = (1 + found.growth) ** ((found.months ?? state.months) / 12) - 1;
 
   // Business area

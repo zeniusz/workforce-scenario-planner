@@ -18,7 +18,7 @@
   <div class="band"><div class="bar">
     <p class="brand">Workforce Scenario Planner</p>
     <p class="example">Example company: Norrvane Group</p>
-    <button type="button" class="button save-pdf">Save as PDF</button>
+    <button type="button" class="button" id="open-share">Share</button>
   </div>
   <div class="controls" id="controls" role="group" aria-label="Scenario">
     <form id="say" autocomplete="off">
@@ -82,7 +82,12 @@
         <h1 id="plan-title" tabindex="-1">How the roles are filled</h1>
         <div id="groups"></div>
         <div class="cols extra"><div>
-          <h2 id="ask-title">Questions about this plan</h2>
+          <h2 id="ask-title">Ask about this plan</h2>
+          <form id="ask" autocomplete="off">
+            <input id="question" type="text" maxlength="200" aria-labelledby="ask-title" placeholder="Why are no controls developers filled?">
+            <button type="submit" id="ask-button">Ask</button>
+          </form>
+          <p id="answer" role="status"></p>
           <div id="questions" role="group" aria-labelledby="ask-title"></div>
         </div><div id="added-box" hidden>
           <h2>Added roles</h2>
@@ -105,6 +110,18 @@
       </section>
     </main>
 
+<dialog id="share" aria-labelledby="share-title">
+  <h2 id="share-title">Share this plan</h2>
+  <label for="share-text">Message</label>
+  <textarea id="share-text" rows="12"></textarea>
+  <div class="actions">
+    <a class="button" id="share-email" href="mailto:">Open in email</a>
+    <button type="button" class="button second" id="share-copy">Copy message</button>
+    <button type="button" class="button second" id="share-pdf">Save as PDF</button>
+    <button type="button" class="quiet" id="share-close">Close</button>
+  </div>
+  <p id="share-status" role="status"></p>
+</dialog>
 <div id="report"></div>
 <div id="tip" role="tooltip" hidden></div>
 <noscript>This app needs JavaScript.</noscript>

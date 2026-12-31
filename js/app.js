@@ -2,6 +2,7 @@ import { ASSUMPTIONS as assumptions, makePlan, prepare } from "./engine.js";
 import { ROUTES, count, drawCurve, el, euros, filledAt } from "./charts.js";
 import { adLines, adPhrases, decodeVectors, embed, makeMatcher, phrases, similarity } from "./skills.js";
 import { AREA_ABOUT, closestArea, readScenario } from "./scenario.js";
+import { answer, understand } from "./ask.js";
 import { drawReport } from "./report.js";
 
 const $ = (id) => document.getElementById(id);
@@ -69,18 +70,33 @@ function readAddress() {
   state.growth = number("growth", 0, 50, state.growth * 100) / 100;
   state.months = number("months", 3, 36, state.months);
   state.budget = number("budget", 0, 20000000, state.budget);
-  if (WAYS.includes(q.get("way"))) chosen = q.get("way");
+  chosen = WAYS.includes(q.get("way")) ? q.get("way") : "mix";
   const available = countriesOf(state.area).map(([code]) => code);
   const wanted = (q.get("in") ?? state.countries.join("-")).split("-").filter((c) => available.includes(c));
   state.countries = wanted.length ? wanted : available.slice(0, 3);
-  if (q.has("first")) state.first = q.get("first").split("-").filter((id) => data.roles.has(id));
+  state.extra = q.getAll("role").slice(0, MOST_ADDED).map(readRole).filter((x, i, all) => x && all.findIndex((y) => y?.role.id === x.role.id) === i);
+  state.first = (q.get("first") ?? "").split("-").filter(isRole);
+}
+
+// An added role in the address: id~name~people~country~skill.level-skill.level
+const MOST_ADDED = 8;
+const isRole = (id) => data.roles.has(id) || state.extra.some((x) => x.role.id === id);
+const writeRole = ({ role, count: n, country }) =>
+  [role.id, role.name.replaceAll("~", " "), n, country, Object.entries(role.skills).map((s) => s.join(".")).join("-")].join("~");
+
+function readRole(text) {
+  const [id, name, people, country, list = ""] = text.split("~");
+  const skills = Object.fromEntries(list.split("-").map((s) => s.split(".")).filter(([skill, level]) => data.skills.has(skill) && /^[1-4]$/.test(level)).map(([skill, level]) => [skill, +level]));
+  if (!/^n\d{1,3}$/.test(id) || !data.countries.has(country) || !Object.keys(skills).length) return null;
+  return { role: newRole(id, name, skills), country, count: clamp(Math.round(+people) || 1, 1, 50) };
 }
 
 function address() {
   const q = new URLSearchParams({ view, area: state.area, growth: Math.round(state.growth * 100), in: state.countries.join("-"), months: state.months, budget: state.budget });
   if (chosen !== "mix") q.set("way", chosen);
-  const first = state.first.filter((id) => data.roles.has(id));
+  const first = state.first.filter(isRole);
   if (first.length) q.set("first", first.join("-"));
+  for (const x of state.extra) q.append("role", writeRole(x));
   return `#${q}`;
 }
 
@@ -118,6 +134,7 @@ function render() {
 }
 
 function update(typingIn) {
+  $("answer").replaceChildren();
   plan = makePlan(data, state, assumptions);
   showScenario(typingIn);
   history.replaceState(null, "", address());
@@ -251,7 +268,7 @@ function drawOptions() {
   ].filter(Boolean);
   $("ways").replaceChildren(el("table", {},
     el("thead", {}, el("tr", {}, el("td"), all.map((s) => {
-      const radio = el("input", { type: "radio", name: "way", value: s.key, onchange: () => { chosen = s.key; history.replaceState(null, "", address()); render(); } });
+      const radio = el("input", { type: "radio", name: "way", value: s.key, onchange: () => { chosen = s.key; $("answer").replaceChildren(); history.replaceState(null, "", address()); render(); } });
       radio.checked = s.key === chosen;
       return el(s.key === chosen ? "th.on" : "th", { scope: "col" }, el("label.way", {}, radio, s.name));
     }))),
@@ -382,7 +399,7 @@ function planLine(line, opened) {
 function addedRoles() {
   return state.extra.map((x, i) => el("div.added", {},
     `${x.count} × ${x.role.name} in ${inText(x.country)} ${x.count === 1 ? "was" : "were"} added by you.`,
-    el("button.quiet", { type: "button", onclick: () => { state.extra.splice(i, 1); update(); $("plan-title").focus(); } }, "Remove")));
+    el("button.quiet", { type: "button", onclick: () => { state.extra.splice(i, 1); state.first = state.first.filter(isRole); update(); $("plan-title").focus(); } }, "Remove")));
 }
 
 const skillName = (id) => data.skills.get(id).name;
@@ -455,6 +472,29 @@ function showScenario(except) {
   for (const box of $("countries").querySelectorAll("input")) box.checked = state.countries.includes(box.value);
 }
 
+// What was read, kept within what the planner can handle, and what had to be changed for that
+function settle(read) {
+  const next = { area: read.area ?? state.area }, notes = [];
+  const within = (key, low, high, shown) => {
+    if (read[key] === undefined) return;
+    next[key] = clamp(read[key], low, high);
+    if (Math.abs(next[key] - read[key]) > 1e-9) notes.push(shown(next[key] === low ? "least" : "most"));
+  };
+  within("growth", 0, 0.5, () => "50% is the most growth.");
+  within("months", 3, 36, (end) => (end === "least" ? "3 months is the shortest time." : "36 months is the longest time."));
+  within("budget", 0, 20000000, (end) => (end === "least" ? "The budget can't go below zero." : "€20 million is the largest budget."));
+  if (next.growth !== undefined) next.growth = Math.round(next.growth * 100) / 100;
+  if (next.months !== undefined) next.months = Math.round(next.months);
+  if (next.budget !== undefined) next.budget = Math.round(next.budget);
+  const available = countriesOf(next.area).map(([code]) => code);
+  const asked = read.countries ?? state.countries;
+  const kept = available.filter((c) => asked.includes(c));
+  const missing = (read.named ?? []).filter((c) => !available.includes(c));
+  if (missing.length && missing.length < 4) notes.push(`${data.areas.find((a) => a.id === next.area).name} has nobody in ${listNames(missing.map(inText))}.`);
+  next.countries = kept.length ? kept : available.slice(0, 3);
+  return { next, notes };
+}
+
 // A scenario typed in words sets the controls, which show how it was understood
 function connectTyped() {
   const status = $("say-status");
@@ -505,25 +545,8 @@ function connectTyped() {
       $("set-scenario").disabled = false;
     }
 
-    const next = { area: read.area ?? state.area };
-    const within = (key, low, high, shown) => {
-      if (read[key] === undefined) return;
-      next[key] = clamp(read[key], low, high);
-      if (Math.abs(next[key] - read[key]) > 1e-9) notes.push(shown(next[key] === low ? "least" : "most"));
-    };
-    within("growth", 0, 0.5, () => "50% is the most growth.");
-    within("months", 3, 36, (end) => (end === "least" ? "3 months is the shortest time." : "36 months is the longest time."));
-    within("budget", 0, 20000000, (end) => (end === "least" ? "The budget can't go below zero." : "€20 million is the largest budget."));
-    if (next.growth !== undefined) next.growth = Math.round(next.growth * 100) / 100;
-    if (next.months !== undefined) next.months = Math.round(next.months);
-    if (next.budget !== undefined) next.budget = Math.round(next.budget);
-    const available = countriesOf(next.area).map(([code]) => code);
-    const asked = read.countries ?? state.countries;
-    const kept = available.filter((c) => asked.includes(c));
-    const missing = (read.named ?? []).filter((c) => !available.includes(c));
-    const area = data.areas.find((a) => a.id === next.area).name;
-    if (missing.length && missing.length < 4) notes.push(`${area} has nobody in ${listNames(missing.map(inText))}.`);
-    next.countries = kept.length ? kept : available.slice(0, 3);
+    const { next, notes: limits } = settle(read);
+    notes.push(...limits);
 
     const same = (key) => (key === "countries" ? [...before.countries].sort().join() === [...next.countries].sort().join() : next[key] === undefined || next[key] === before[key]);
     const changed = Object.keys(places).filter((key) => !same(key));
@@ -656,24 +679,124 @@ function drawMatch(focusOn) {
           el("div.meter", {}, el("i", { style: `width:${j.fit.share * 100}%` })),
           el("small", {}, missing.length ? `To learn: ${listNames(missing)}` : "Has or nearly has every skill"));
       }) : el("p.note", {}, "Add at least one skill to see who comes close.")),
-    ids.length ? el("form.add-role", { onsubmit: (e) => { e.preventDefault(); addRole(jobs, +people.value, country.value); } },
+    ids.length && state.extra.length >= MOST_ADDED ? el("p.note", {}, `You can add up to ${MOST_ADDED} roles. Remove one in the plan first.`) : ids.length ? el("form.add-role", { onsubmit: (e) => { e.preventDefault(); addRole(+people.value, country.value); } },
       el("label", {}, "Role name", name), el("label", {}, "People", people), el("label", {}, "Country", country),
       el("button", { type: "submit" }, "Add to the plan")) : "");
   if (focusOn) $(focusOn)?.focus();
 }
 
-function addRole(jobs, people, country) {
+function newRole(id, name, skills) {
   // Pay and hiring time are taken from the closest existing jobs
-  const nearest = jobs.slice(0, 3);
+  const nearest = closestJobs(skills);
   const weight = nearest.reduce((sum, j) => sum + j.fit.share, 0);
   const average = (key) => nearest.reduce((sum, j) => sum + j.role[key] * j.fit.share, 0) / weight;
-  const role = {
-    id: `described-${Date.now()}`, name: found.name.trim() || "New role", area: null,
-    pay: Math.round(average("pay") / 1000) * 1000, hireMonths: Math.round(average("hireMonths")), skills: { ...found.skills },
+  return {
+    id, name: (name ?? "").trim().slice(0, 40) || "New role", area: null,
+    pay: Math.round(average("pay") / 1000) * 1000, hireMonths: Math.round(average("hireMonths")), skills: { ...skills },
   };
-  state.extra.push({ role, country, count: clamp(Math.round(people) || 1, 1, 50) });
+}
+
+function addRole(people, country) {
+  const last = Math.max(0, ...state.extra.map((x) => +x.role.id.slice(1)));
+  state.extra.push({ role: newRole(`n${last + 1}`, found.name, found.skills), country, count: clamp(Math.round(people) || 1, 1, 50) });
+  $("answer").replaceChildren();
   plan = makePlan(data, state, assumptions);
   go("plan");
+}
+
+// ---- Questions in the user's own words ----
+
+function connectAsk() {
+  const status = $("answer");
+  $("ask").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = $("question").value.trim();
+    if (!text) return $("question").focus();
+    $("ask-button").disabled = true;
+    status.textContent = "Working it out";
+    try {
+      const asked = await understand(text, { data, state, plan, embed, onProgress: (share) => (status.textContent = `Loading the AI model, ${Math.round(share * 100)}%`) });
+      const result = answer(asked, { data, state, plan, chosen, assumptions, settle, limit, inText, listNames, areaName });
+      if (!result) status.textContent = "This plan can't answer that. Ask about roles, people, cost, time, or a change such as 6 more months.";
+      else if (typeof result === "string") status.textContent = result;
+      else status.replaceChildren(result.text, el("button.quiet", { type: "button", onclick: () => {
+        Object.assign(state, result.next);
+        drawCountries();
+        update();
+        $("plan-title").focus();
+      } }, "Use this scenario"));
+    } catch (error) {
+      console.error(error);
+      status.textContent = "The AI model could not be loaded. Check the internet connection and try again.";
+    } finally {
+      $("ask-button").disabled = false;
+    }
+  });
+}
+
+// ---- Share ----
+
+// Built from the plan's own numbers, so nothing in it has to be checked against the app
+function message() {
+  const { gaps } = plan;
+  const s = plan.strategies[chosen];
+  const by = (kind) => s.steps.filter((x) => x.kind === kind).reduce((sum, x) => sum + x.people, 0);
+  const ways = [
+    by("hire") && count(by("hire"), "new hire"),
+    by("retrain") && `${count(by("retrain"), "person", "people")} retrained`,
+    by("move") && `${count(by("move"), "person", "people")} moved`,
+  ].filter(Boolean);
+  const link = new URL(address(), location.href);
+  return {
+    subject: `Workforce plan: ${areaName()}, ${gaps.gap ? `${count(gaps.gap, "person", "people")} short` : "no gap"}`,
+    text: [
+      `If ${areaName()} grows ${Math.round(state.growth * 100)}% in ${count(state.months, "month")} in ${where()}, ${gaps.gap ? `it will be ${count(gaps.gap, "person", "people")} short` : "we already have the people we need"}.`,
+      s.filled ? `With a budget of ${euros(state.budget)} we can fill ${s.filled} of ${count(gaps.gap, "role")}: ${listNames(ways)}. This costs ${euros(s.cost)} and takes ${count(s.readyIn, "month")}.${s.kept ? ` ${count(s.kept, "person", "people")} whose work is ending ${s.kept === 1 ? "gets" : "get"} a new role.` : ""}`
+        : gaps.gap ? `With a budget of ${euros(state.budget)} no role can be filled.` : "",
+      s.open ? `${count(s.open, "role")} ${s.open === 1 ? "stays" : "stay"} open. ${limit(s)}` : "",
+      `Open the plan: ${link}`,
+      "Example data: Norrvane Group is a fictional company.",
+    ].filter(Boolean).join("\n\n"),
+  };
+}
+
+function connectShare() {
+  const box = $("share"), text = $("share-text"), status = $("share-status"), email = $("share-email");
+  let subject = "";
+  const refresh = () => {
+    status.textContent = "";
+    email.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.value.replace(/\r?\n/g, "\r\n"))}`;
+  };
+  $("open-share").addEventListener("click", () => {
+    const m = message();
+    subject = m.subject;
+    text.value = m.text;
+    refresh();
+    box.showModal();
+    text.setSelectionRange(0, 0);
+    text.scrollTop = 0;
+  });
+  text.addEventListener("input", refresh);
+  email.addEventListener("click", (e) => {
+    // Longer links are cut off or ignored by some email apps
+    if (email.href.length > 2000) {
+      e.preventDefault();
+      status.textContent = "This message is too long to open as an email. Copy it instead.";
+    } else status.textContent = "Opening your email app. Nothing is sent until you send it.";
+  });
+  $("share-copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text.value);
+      status.textContent = "Copied.";
+    } catch {
+      text.select();
+      status.textContent = "Copying is blocked here. The text is selected, so press Ctrl+C.";
+    }
+  });
+  $("share-pdf").addEventListener("click", () => { box.close(); savePdf(); });
+  $("share-close").addEventListener("click", () => box.close());
+  // A click beside the box closes it
+  box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
 }
 
 // ---- PDF report ----
@@ -723,7 +846,8 @@ async function start() {
   });
   // Back, forward and hand-typed addresses
   addEventListener("popstate", () => { readAddress(); drawCountries(); update(); });
-  for (const button of document.querySelectorAll(".save-pdf")) button.addEventListener("click", savePdf);
+  connectShare();
+  connectAsk();
   addEventListener("beforeprint", report);
   let width = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; render(); } });

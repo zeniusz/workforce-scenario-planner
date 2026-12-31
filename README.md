@@ -27,11 +27,12 @@ Hiring for every role is the easy answer, but often not the best one. People who
 The scenario at the top is one sentence: "Automation grows 15% in 24 months with €500,000 in Austria, Germany and the United States". Change any part and every view updates at once.
 
 - **Missing people:** the gap for each job, and who will need a new role in the same countries.
-- **Options:** hiring only, retraining only and a combination, side by side. Click the chart to try another budget.
+- **Options:** hiring only, retraining only and a combination, side by side. Drag the budget line to try another budget.
 - **Plan:** who fills which role, by when and at what cost. Open a line for the reasons, or mark a role as urgent.
+- **Ask about the plan:** "What if we get 6 more months?" or "Why are no controls developers filled?" The answer is calculated from the plan.
 - **New role:** describe a job nobody has yet, or paste a job ad. See the skills it needs and who comes close.
 - **Type it instead:** write "Hydrogen grows 20% in Germany with €1 million" and the app sets the controls. You can undo it.
-- **Save as PDF:** a two-page report.
+- **Share:** a ready-made message with the main numbers and a link that opens the same plan, including added roles. Open it in your email app, copy it, or save a two-page PDF.
 
 ## Where the AI fits
 
@@ -39,10 +40,11 @@ The scenario at the top is one sentence: "Automation grows 15% in 24 months with
 |---|---|
 | Find the skills in a description or job ad | AI. For an ad it shows the sentence behind each skill |
 | Understand an unfamiliar name for a business in a typed scenario | AI, and it says how it understood it |
-| Read numbers, times and countries in a typed scenario | Fixed rules |
-| Calculate the shortfall, plan and costs | Exact calculation, no AI |
+| Understand what a question about the plan is asking | AI. It says so when the plan can't answer |
+| Read numbers, times, countries and job names | Fixed rules |
+| Calculate the shortfall, plan, costs and every answer | Exact calculation, no AI |
 
-The AI suggests and a person decides: every skill can be removed or added. The model runs in the browser, so what you type is never sent anywhere.
+The AI suggests and a person decides: every skill can be removed or added. The model runs in the browser, so what you type is never sent anywhere. If you add a role, its name is part of the link you share.
 
 ## Screenshots
 
@@ -51,6 +53,8 @@ The AI suggests and a person decides: every skill can be removed or added. The m
 | ![Missing people: today, leaving, needed and short for each job](docs/missing.png) | ![Options: three ways to fill the roles and what each budget achieves](docs/options.png) |
 | **New role, from a job ad** | **Typed scenario, with the changes marked** |
 | ![A job ad with its skills, their source sentences and the closest current jobs](docs/new-role.png) | ![A typed scenario: the changed controls are marked](docs/typed.png) |
+| **A question about the plan** | **Share** |
+| ![A typed question with its calculated answer](docs/ask.png) | ![The ready-made message with email, copy and PDF buttons](docs/share.png) |
 
 **On a phone**
 
@@ -102,10 +106,11 @@ python tests/eval_reading.py
 | Closest current job for the same 30 | First suggestion right for 19, in the top three for 24 |
 | Skills found in 8 new job ads | 28 of 34 expected skills; 38 of the 40 skills listed make sense |
 | 25 typed scenarios | 20 read fully right on the first try |
+| 30 typed questions about the plan | 23 understood on the first try |
 | App in a real browser | Every view at desktop and phone size, by keyboard, and the PDF |
 | Accessibility (axe) | No problems found on desktop or phone |
 
-All test texts were written by the same author as the skill list, so real ones could score lower. Some gaps in the typed scenarios were fixed after that first run, so running the check again gives a higher score.
+All test texts were written by the same author as the skill list, so real ones could score lower. Some gaps in the typed scenarios and questions were fixed after that first run, so running the check again gives a higher score.
 
 ## How it is built
 
@@ -118,6 +123,7 @@ index.html          the page
 js/engine.js        shortfall and planner
 js/skills.js        skills matching and reading job ads
 js/scenario.js      reading typed scenarios
+js/ask.js           questions about the plan
 js/app.js           screens (with charts.js and report.js)
 data/               fictional company and skill vectors
 pipeline/           creates the data

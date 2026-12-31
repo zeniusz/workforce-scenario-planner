@@ -53,6 +53,9 @@ export function filledAt(curve, budget) {
   return a.filled + Math.floor((budget - a.cost) / ((b.cost - a.cost) / (b.filled - a.filled)));
 }
 
+const STEP = 25000;
+const MOST_BUDGET = 20000000;
+
 export function drawCurve(box, plan, onPick) {
   const { strategies, scenario, gaps } = plan;
   const width = box.clientWidth, height = 270, m = { top: 34, right: 92, bottom: 34, left: 34 };
@@ -100,29 +103,66 @@ export function drawCurve(box, plan, onPick) {
       svg("text.halo", { x: e.cx + (e.left ? -12 : 10), y: e.ly - (e.left ? 6 : 0), "text-anchor": e.left ? "end" : "start", "dominant-baseline": "central" }, e.s.name));
   }
   const bx = x(scenario.budget);
-  parts.push(svg("line", { x1: bx, x2: bx, y1: m.top - 16, y2: height - m.bottom, stroke: "var(--ink-2)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }),
-    svg("text.halo", { x: bx, y: 8, "text-anchor": bx < 80 ? "start" : bx > width - 120 ? "end" : "middle" }, `Budget ${short(scenario.budget)}`));
+  // The budget line can be dragged, or moved with the arrow keys
+  const foot = height - m.bottom;
+  const label = svg("text.halo", { x: 0, y: 8 });
+  const handle = svg("g.handle", {
+    role: "slider", tabindex: 0, "aria-label": "Budget", "aria-valuemin": 0, "aria-valuemax": Math.max(MOST_BUDGET, scenario.budget),
+    "aria-valuenow": scenario.budget, "aria-valuetext": euros(scenario.budget),
+    onkeydown: (e) => {
+      const by = { ArrowRight: STEP, ArrowUp: STEP, ArrowLeft: -STEP, ArrowDown: -STEP, PageUp: 4 * STEP, PageDown: -4 * STEP, Home: -Infinity }[e.key];
+      if (!by) return;
+      e.preventDefault();
+      onPick(Math.min(MOST_BUDGET, Math.max(0, Math.round(scenario.budget / STEP) * STEP + by)));
+      box.querySelector(".handle").focus();
+    },
+  },
+    svg("line", { x1: 0, x2: 0, y1: m.top - 16, y2: foot, stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "6 4" }),
+    svg("circle", { cx: 0, cy: foot, r: 11, fill: "var(--band)", stroke: "var(--sheet)", "stroke-width": 2 }),
+    svg("path", { d: `M-3 ${foot - 4}l-4 4 4 4M3 ${foot - 4}l4 4-4 4`, fill: "none", stroke: "#fff", "stroke-width": 1.75, "stroke-linecap": "round", "stroke-linejoin": "round" }),
+    label);
+  const place = (budget) => {
+    const px = x(budget);
+    handle.setAttribute("transform", `translate(${px} 0)`);
+    label.setAttribute("text-anchor", px < 80 ? "start" : px > width - 120 ? "end" : "middle");
+    label.textContent = `Budget ${short(budget)}`;
+  };
+  place(scenario.budget);
 
-  const cross = svg("line", { y1: m.top, y2: height - m.bottom, stroke: "var(--ink)", visibility: "hidden" });
+  const cross = svg("line", { y1: m.top, y2: foot, stroke: "var(--ink)", visibility: "hidden" });
+  let dragging = false;
   const at = (event) => {
     const rect = chart.getBoundingClientRect();
     const v = ((event.clientX - rect.left - m.left) / (rect.width - m.left - m.right)) * xMax;
-    return Math.round(Math.min(xMax, Math.max(0, v)) / 25000) * 25000;
+    return Math.floor(Math.min(xMax, Math.max(0, v)) / STEP + 0.5) * STEP;
   };
   const chart = svg("svg", {
-    viewBox: `0 0 ${width} ${height}`, height, role: "img",
-    "aria-label": `Roles filled by budget. ${all.map((s) => `${s.name}: ${s.filled} of ${gaps.gap} at ${euros(scenario.budget)}, at most ${s.curve.at(-1).filled} for ${euros(s.curve.at(-1).cost)}`).join(". ")}.`,
+    viewBox: `0 0 ${width} ${height}`, height,
+    onpointerdown: (e) => {
+      if (e.button) return;
+      dragging = true;
+      chart.setPointerCapture(e.pointerId);
+      place(at(e));
+    },
+    onpointerup: (e) => {
+      if (!dragging) return;
+      dragging = false;
+      hideTip();
+      onPick(at(e));
+    },
+    // Scrolling the page with a finger is not a choice of budget
+    onpointercancel: () => { dragging = false; hideTip(); place(scenario.budget); },
     onpointermove: (e) => {
       const budget = at(e);
+      if (dragging) place(budget);
       cross.setAttribute("x1", x(budget));
       cross.setAttribute("x2", x(budget));
-      cross.setAttribute("visibility", "visible");
+      cross.setAttribute("visibility", dragging ? "hidden" : "visible");
       showTip(e, el("b", {}, euros(budget)), ...["mix", "hire", "retrain"].map((key) =>
         el("span", {}, el("i", { style: `background:${key === "mix" ? "#fff" : colors[key]}` }), `${filledAt(strategies[key].curve, budget)} filled, ${strategies[key].name.toLowerCase()}`)));
     },
     onpointerleave: () => { cross.setAttribute("visibility", "hidden"); hideTip(); },
-    onclick: (e) => onPick(at(e)),
-  }, parts, cross);
+  }, svg("g", { role: "img", "aria-label": `Roles filled by budget. ${all.map((s) => `${s.name}: ${s.filled} of ${gaps.gap} at ${euros(scenario.budget)}, at most ${s.curve.at(-1).filled} for ${euros(s.curve.at(-1).cost)}`).join(". ")}.` }, parts), cross, handle);
   box.replaceChildren(chart);
 }
 

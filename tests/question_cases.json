@@ -1,0 +1,258 @@
+{
+ "about": "Questions as people might type them on the Plan page of the default scenario. 'job' is the role they name. A null kind should be refused. The method was adjusted on 'tuning'. 'final' was written after that and first scored 23 of 30. Two gaps in reading numbers and times were fixed later.",
+ "tuning": [
+  {
+   "text": "Which positions did we fail to fill?",
+   "kind": "open"
+  },
+  {
+   "text": "What is still missing after all this?",
+   "kind": "open"
+  },
+  {
+   "text": "What is stopping us from getting to 68?",
+   "kind": "why"
+  },
+  {
+   "text": "Why is nobody assigned to motion application engineer?",
+   "kind": "why",
+   "job": "motion_eng"
+  },
+  {
+   "text": "Why are commissioning engineers not all covered?",
+   "kind": "why",
+   "job": "commissioning_eng"
+  },
+  {
+   "text": "Who will become a mechatronics technician?",
+   "kind": "who",
+   "job": "mechatronics_tech"
+  },
+  {
+   "text": "How many new hires are in the plan?",
+   "kind": "who"
+  },
+  {
+   "text": "Where do the commissioning engineers come from?",
+   "kind": "who",
+   "job": "commissioning_eng"
+  },
+  {
+   "text": "What's the bill for all of this?",
+   "kind": "cost"
+  },
+  {
+   "text": "How much money goes into robotics technicians?",
+   "kind": "cost",
+   "job": "robotics_tech"
+  },
+  {
+   "text": "What do the 28 people cost us?",
+   "kind": "cost"
+  },
+  {
+   "text": "How big a budget would close every gap?",
+   "kind": "all"
+  },
+  {
+   "text": "What would we have to pay to fill all 68?",
+   "kind": "all"
+  },
+  {
+   "text": "What is the priciest role?",
+   "kind": "dearest"
+  },
+  {
+   "text": "Where is most of the budget spent?",
+   "kind": "dearest"
+  },
+  {
+   "text": "How many months until the last person is ready?",
+   "kind": "ready"
+  },
+  {
+   "text": "How soon can the mechatronics technicians start?",
+   "kind": "ready",
+   "job": "mechatronics_tech"
+  },
+  {
+   "text": "Would hiring alone be enough?",
+   "kind": "compare"
+  },
+  {
+   "text": "Hire or retrain, which is better?",
+   "kind": "compare"
+  },
+  {
+   "text": "How many employees keep a job thanks to this?",
+   "kind": "saved"
+  },
+  {
+   "text": "Can redundancies be avoided?",
+   "kind": "saved"
+  },
+  {
+   "text": "Why is there a shortage at all?",
+   "kind": "short"
+  },
+  {
+   "text": "How many people quit?",
+   "kind": "short"
+  },
+  {
+   "text": "Suppose we had 750k, what then?",
+   "kind": "change"
+  },
+  {
+   "text": "And if we also include Italy?",
+   "kind": "change"
+  },
+  {
+   "text": "What if growth is only 5%?",
+   "kind": "change"
+  },
+  {
+   "text": "Could we manage it in 18 months?",
+   "kind": "change"
+  },
+  {
+   "text": "What is the capital of France?",
+   "kind": null
+  },
+  {
+   "text": "Write me a poem about robots",
+   "kind": null
+  },
+  {
+   "text": "What does Anna in Graz earn?",
+   "kind": null
+  }
+ ],
+ "final": [
+  {
+   "text": "Which seats stay empty?",
+   "kind": "open"
+  },
+  {
+   "text": "Any vacancies left when the plan is done?",
+   "kind": "open"
+  },
+  {
+   "text": "Which jobs still need someone?",
+   "kind": "open"
+  },
+  {
+   "text": "Why did machine vision engineers get nothing?",
+   "kind": "why",
+   "job": "vision_eng"
+  },
+  {
+   "text": "What prevents us from staffing every role?",
+   "kind": "why"
+  },
+  {
+   "text": "For what reason are 40 roles left unfilled?",
+   "kind": "why"
+  },
+  {
+   "text": "Which of our people will retrain?",
+   "kind": "who"
+  },
+  {
+   "text": "Who is going to work as a robotics technician?",
+   "kind": "who",
+   "job": "robotics_tech"
+  },
+  {
+   "text": "Are we hiring anybody from outside?",
+   "kind": "who"
+  },
+  {
+   "text": "Total cost please",
+   "kind": "cost"
+  },
+  {
+   "text": "What are we paying for the mechatronics technicians?",
+   "kind": "cost",
+   "job": "mechatronics_tech"
+  },
+  {
+   "text": "How much will this set us back?",
+   "kind": "cost"
+  },
+  {
+   "text": "How much extra budget gets us to 100 percent of the roles?",
+   "kind": "all"
+  },
+  {
+   "text": "What amount would cover all open roles?",
+   "kind": "all"
+  },
+  {
+   "text": "Which job eats up the most budget?",
+   "kind": "dearest"
+  },
+  {
+   "text": "What is our largest cost item?",
+   "kind": "dearest"
+  },
+  {
+   "text": "When does the last new colleague become productive?",
+   "kind": "ready"
+  },
+  {
+   "text": "How fast can we have commissioning engineers in place?",
+   "kind": "ready",
+   "job": "commissioning_eng"
+  },
+  {
+   "text": "What is the timeline?",
+   "kind": "ready"
+  },
+  {
+   "text": "Would it be smarter to only train our own staff?",
+   "kind": "compare"
+  },
+  {
+   "text": "What is the difference between the three options?",
+   "kind": "compare"
+  },
+  {
+   "text": "How many workers do we rescue from losing their job?",
+   "kind": "saved"
+  },
+  {
+   "text": "Will anybody be made redundant?",
+   "kind": "saved"
+  },
+  {
+   "text": "What is behind the lack of staff?",
+   "kind": "short"
+  },
+  {
+   "text": "How many controls software developers do we lack?",
+   "kind": "short",
+   "job": "controls_dev"
+  },
+  {
+   "text": "Show me the plan with two million euros",
+   "kind": "change"
+  },
+  {
+   "text": "What changes if we drop Austria?",
+   "kind": "change"
+  },
+  {
+   "text": "Would another year help?",
+   "kind": "change"
+  },
+  {
+   "text": "Who won the world cup?",
+   "kind": null
+  },
+  {
+   "text": "Can you book a meeting room for Friday?",
+   "kind": null
+  }
+ ]
+}

@@ -7,6 +7,7 @@ import re
 import sys
 import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from urllib.parse import parse_qs, urlsplit
 
 from browser import browser, serve
 
@@ -173,6 +174,24 @@ def check_details(page, url):
     assert "budget=500000" not in page.url
     page.mouse.move(0, 0)
 
+    # The line can be dragged, and moved with the arrow keys
+    grip = page.locator(".handle circle").bounding_box()
+    x, y = grip["x"] + grip["width"] / 2, grip["y"] + grip["height"] / 2
+    before = int(page.locator(".handle").get_attribute("aria-valuenow"))
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x - 40, y, steps=4)
+    assert f"budget={before}" in page.url  # only letting go decides
+    page.mouse.up()
+    after = int(page.locator(".handle").get_attribute("aria-valuenow"))
+    assert after < before and f"budget={after}" in page.url
+    page.focus(".handle")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("ArrowRight")
+    assert page.locator(".handle").get_attribute("aria-valuenow") == str(after + 50000)
+    page.keyboard.press("Home")
+    assert "budget=0" in page.url
+
 
 def check_report(page, url):
     start(page, url)
@@ -183,8 +202,9 @@ def check_report(page, url):
         assert part in text, part
     # The buttons open the print window once each
     page.evaluate("window.printed = 0; window.print = () => { window.printed++ }; 0")
-    page.locator(".save-pdf").first.click()
-    assert page.evaluate("window.printed") == 1
+    page.click("#open-share")
+    page.click("#share-pdf")
+    assert page.evaluate("window.printed") == 1 and not page.locator("#share").is_visible()
     assert page.title().startswith("Workforce plan Automation")
 
 
@@ -279,7 +299,74 @@ def check_job_ad(page, url):
     assert page.locator("#added-box").is_visible() and short_by(page) == 73
 
 
-CHECKS = [check_scenario, check_keyboard, check_details, check_report, check_new_role, check_typed, check_job_ad]
+def check_share(page, url):
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    start(page, url)
+    open_step(page, "options")
+    page.click("#ways input[value=hire]")
+    page.click("#open-share")
+    text = page.input_value("#share-text")
+    for part in ("68 people short", "23 of 68 roles", "23 new hires", "\u20ac493,609", "45 roles stay open", "fictional"):
+        assert part in text, (part, text)
+    page.fill("#share-text", text + "\n\nBest, \u00c4nne & Co")
+    page.click("#share-copy")
+    page.wait_for_selector("#share-status:has-text('Copied')")
+    assert page.evaluate("navigator.clipboard.readText()").replace("\r", "").endswith("\u00c4nne & Co")
+    mail = urlsplit(page.locator("#share-email").get_attribute("href"))
+    fields = parse_qs(mail.query)
+    assert mail.scheme == "mailto" and "68 people short" in fields["subject"][0]
+    assert fields["body"][0].replace("\r", "") == page.input_value("#share-text")
+    page.keyboard.press("Escape")
+    assert not page.locator("#share").is_visible()
+
+    # The link opens the same plan
+    page.goto("about:blank")
+    page.goto(re.search(r"http\S+", text).group())
+    page.wait_for_selector("#countries label", state="attached")
+    assert short_by(page) == 68 and page.locator("#ways input:checked").get_attribute("value") == "hire"
+
+
+def check_role_link(page, url):
+    """Added roles come back from the address, and a broken address does no harm."""
+    start(page, url + "#view=plan&first=n2&role=n2~Smart+%3Cb%3Evalve%3C%2Fb%3E+lead~4~DE~valves.4-sensors.3&role=n1~x~5~XX~plc.3&role=junk&role=n3~y~2~AT~nothing.9")
+    assert short_by(page) == 72
+    first = page.locator(".group").first
+    assert "Smart <b>valve</b> lead" in first.inner_text() and page.locator("[data-first=n2]").is_checked()
+    plan = page.locator("#groups").inner_text()
+    page.reload()
+    page.wait_for_selector(".group")
+    assert page.locator("#groups").inner_text() == plan
+    page.locator(".added button").click()
+    assert short_by(page) == 68 and "role=" not in page.url and "n2" not in page.url
+
+
+def check_ask(page, url):
+    start(page, url)
+    open_step(page, "plan")
+
+    def ask(text):
+        page.fill("#question", text)
+        page.keyboard.press("Enter")
+        page.wait_for_selector("#ask-button:not([disabled])", timeout=60000)
+        return page.inner_text("#answer")
+
+    # A change is worked out by the planner and can be taken over
+    said = ask("What if we get 6 more months?")
+    missing, filled = re.search(r"With 30 months, (\d+) would be missing instead of 68 and the plan would fill (\d+)", said).groups()
+    page.click("#answer button")
+    assert page.input_value("#months") == "30" and page.inner_text("#answer") == ""
+    assert page.inner_text("#plan-title").startswith(f"{filled} of {missing} roles")
+    page.fill("#months", "24")
+
+    said = ask("Why are no controls developers filled?")
+    assert "All 12 controls software developers stay open" in said and "urgent" in said, said
+    said = ask("How much does the plan cost?")
+    assert "\u20ac486,491" in said and "28 roles" in said, said
+    assert "9 of 14" in ask("Who fills the robotics technician jobs?")
+    assert "can't answer" in ask("What is the weather in Vienna?")
+
+
+CHECKS = [check_share, check_role_link, check_ask, check_scenario, check_keyboard, check_details, check_report, check_new_role, check_typed, check_job_ad]
 
 
 def run(job):

@@ -127,7 +127,10 @@ main { padding-top: 32px; padding-bottom: 40px; }
 svg text { font-family: inherit; font-size: 14px; fill: var(--ink); }
 svg .soft { fill: var(--ink-2); }
 svg .halo { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
-#curve svg { cursor: crosshair; touch-action: pan-y; }
+#curve svg { cursor: pointer; touch-action: pan-y; user-select: none; }
+.handle { cursor: ew-resize; }
+.handle:focus-visible { outline: none; }
+.handle:focus-visible circle { stroke: var(--retrain); stroke-width: 4; }
 
 .why { padding: 16px 18px 22px 78px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; }
 .why ul { padding: 0; list-style: none; margin-top: 6px; }
@@ -162,6 +165,12 @@ tfoot :is(td, th) { font-weight: 700; border-bottom: 0; border-top: 1.5px solid 
 #ending, #ending table { background: none; }
 #ending { border-left: 0; border-right: 0; border-bottom: 0; border-top-color: var(--edge); }
 #ending :is(th, td) { padding-left: 0; padding-right: 0; }
+#ask { display: flex; gap: 10px; margin-top: 10px; }
+#ask input { flex: 1; min-width: 0; height: 44px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 2px; background: #fff; }
+#ask input::placeholder { color: var(--ink-2); opacity: 1; }
+#answer { margin: 12px 0 18px; font-size: 1.0625rem; max-width: 62ch; }
+#answer:empty { margin: 0 0 14px; }
+#answer button { padding: 0; margin-left: 8px; }
 #questions { margin-top: 8px; }
 #questions details + details { border-top: 1px solid var(--line); }
 #questions summary { cursor: pointer; padding: 8px 14px; color: var(--band); font-weight: 500; }
@@ -171,6 +180,13 @@ tfoot :is(td, th) { font-weight: 700; border-bottom: 0; border-top: 1.5px solid 
 :is(#questions details, .site)[open] > summary::before { content: "\2212"; }
 #questions summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 #questions p { padding: 0 14px 12px calc(14px + 1.1em); max-width: 62ch; }
+
+/* Share */
+#share { width: min(620px, calc(100% - 32px)); padding: 22px 24px; border: 0; border-top: 6px solid var(--band); border-radius: 2px; color: var(--ink); }
+#share::backdrop { background: rgb(22 33 27 / .55); }
+#share label { display: block; margin-top: 14px; color: var(--ink-2); font-size: .9375rem; }
+#share textarea { max-height: 50vh; }
+#share-status { margin-top: 10px; min-height: 1.5em; color: var(--ink-2); }
 
 /* Options */
 #ways td, #ways thead th { width: 26%; text-align: left; border-left: 1px solid var(--line); }
