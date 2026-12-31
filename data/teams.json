@@ -1,7 +1,7 @@
 {
 "columns": ["site", "role", "people", "under2Years", "from2To5Years", "over5Years", "nearRetirement", "endingPerYear"],
 "sites": [
-  {"name": "Wien", "country": "AT"},
+  {"name": "Vienna", "country": "AT"},
   {"name": "Linz", "country": "AT"},
   {"name": "Graz", "country": "AT"},
   {"name": "Wels", "country": "AT"},

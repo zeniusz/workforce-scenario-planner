@@ -1,10 +1,10 @@
-import { ASSUMPTIONS, STRATEGIES, makePlan, prepare, testAssumptions } from "./engine.js";
-import { ROUTES, count, drawCurve, drawFlow, drawTests, el, euros } from "./charts.js";
+import { ASSUMPTIONS, makePlan, prepare, testAssumptions } from "./engine.js";
+import { ROUTES, TEST_NAMES, count, drawCurve, el, euros, filledAt } from "./charts.js";
 import { decodeVectors, embed, makeMatcher, phrases } from "./skills.js";
+import { drawReport } from "./report.js";
 
 const $ = (id) => document.getElementById(id);
-const FIRST_STEPS = 10;
-const VIEWS = ["overview", "compare", "plan", "role", "scenario"];
+const VIEWS = ["shortfall", "options", "plan", "role"]; // describing a new role is part of the plan
 const WAYS = ["mix", "hire", "retrain"];
 
 const EXAMPLES = {
@@ -30,10 +30,9 @@ const ASSUMPTION_FIELDS = {
 };
 
 let data, matcher, plan;
-let view = "overview";
+let view = "shortfall";
 let assumptions = { ...ASSUMPTIONS };
 let chosen = "mix";
-let showAll = false;
 let found = null; // the described role being edited
 const state = { area: "automation", growth: 0.15, countries: ["AT", "DE", "US"], months: 24, budget: 500000, first: [], extra: [] };
 
@@ -53,11 +52,12 @@ function countriesOf(area) {
 function readAddress() {
   const q = new URLSearchParams(location.hash.slice(1));
   const number = (key, low, high, fallback) => (q.has(key) && Number.isFinite(+q.get(key)) ? clamp(Math.round(+q.get(key)), low, high) : fallback);
-  view = VIEWS.includes(q.get("view")) ? q.get("view") : "overview";
+  view = VIEWS.includes(q.get("view")) ? q.get("view") : "shortfall";
   if (data.areas.some((a) => a.id === q.get("area"))) state.area = q.get("area");
   state.growth = number("growth", 0, 50, state.growth * 100) / 100;
   state.months = number("months", 3, 36, state.months);
   state.budget = number("budget", 0, 20000000, state.budget);
+  if (WAYS.includes(q.get("way"))) chosen = q.get("way");
   const available = countriesOf(state.area).map(([code]) => code);
   const wanted = (q.get("in") ?? state.countries.join("-")).split("-").filter((c) => available.includes(c));
   state.countries = wanted.length ? wanted : available.slice(0, 3);
@@ -66,6 +66,7 @@ function readAddress() {
 
 function address() {
   const q = new URLSearchParams({ view, area: state.area, growth: Math.round(state.growth * 100), in: state.countries.join("-"), months: state.months, budget: state.budget });
+  if (chosen !== "mix") q.set("way", chosen);
   const first = state.first.filter((id) => data.roles.has(id));
   if (first.length) q.set("first", first.join("-"));
   return `#${q}`;
@@ -80,7 +81,7 @@ function listNames(names) {
 
 const where = () => (state.countries.length > 3 ? count(state.countries.length, "country", "countries") : listNames(state.countries.map(inText)));
 
-// ---- Screens ----
+// ---- Views ----
 
 function go(next) {
   view = next;
@@ -90,88 +91,116 @@ function go(next) {
   $(`view-${view}`).querySelector("h1").focus({ preventScroll: true });
 }
 
-// Charts measure their width, so only the screen in view is drawn
+// Charts measure their width, so only the step in view is drawn
 function render() {
+  const { gaps } = plan;
+  const strategy = plan.strategies[chosen];
   for (const name of VIEWS) $(`view-${name}`).hidden = name !== view;
-  for (const link of document.querySelectorAll(".rail a")) {
-    if (link.dataset.view === view) link.setAttribute("aria-current", "page");
+  for (const link of document.querySelectorAll(".top nav a")) {
+    if (link.dataset.view === (view === "role" ? "plan" : view)) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  $("change").hidden = view === "scenario";
   $("tip").hidden = true;
-  $("summary").replaceChildren(
-    el("b", {}, `${areaName()} +${Math.round(state.growth * 100)}%`),
-    ` in ${where()} within ${count(state.months, "month")}, budget ${euros(state.budget)}`);
-  if (view === "overview") drawOverview();
-  if (view === "compare") drawCompare();
+  // Each tab shows its own result
+  $("done-shortfall").textContent = gaps.gap ? count(gaps.gap, "person", "people") : "Nobody";
+  $("done-options").textContent = strategy.name;
+  $("done-plan").textContent = `${strategy.filled} filled, ${euros(strategy.cost)}`;
+  if (view === "shortfall") drawShortfall();
+  if (view === "options") drawOptions();
   if (view === "plan") drawPlan();
   if (view === "role" && found) drawMatch();
-  if (view === "scenario") drawPreview();
 }
 
 function update(typingIn) {
   plan = makePlan(data, state, assumptions);
-  showAll = false;
   showScenario(typingIn);
   history.replaceState(null, "", address());
   render();
 }
 
-// ---- Overview ----
+// ---- The shortfall ----
 
-function drawOverview() {
-  const { gaps, strategies: { mix, hire } } = plan;
-  const none = !gaps.gap;
-  for (const id of ["coverage", "recommend", "why-box"]) $(id).hidden = none;
-  if (none) {
-    $("headline").textContent = "You already have the people you need.";
-    $("reason").textContent = "Raise the growth, choose more countries or allow more time to see a shortfall.";
-    return;
+// Whole numbers per role that add up to the totals: today - leaving + short = needed
+function byRole(gaps, growth) {
+  const roles = new Map();
+  for (const r of gaps.rows) {
+    const row = roles.get(r.role.id) ?? { role: r.role, today: 0, exact: 0, short: 0, countries: 0, sites: 0 };
+    row.today += r.today;
+    row.exact += r.leavers + r.retirements;
+    row.short += r.gap;
+    row.countries++;
+    row.sites += r.sites.size;
+    roles.set(r.role.id, row);
   }
-  $("headline").textContent = `${areaName()} needs ${count(gaps.gap, "more person", "more people")}. Your budget covers ${mix.open ? mix.filled : "all of them"}.`;
-
-  const most = mix.curve.at(-1);
-  $("reason").textContent = !mix.open
-    ? `It would cost ${euros(mix.cost)} of your ${euros(state.budget)}.`
-    : most.filled >= gaps.gap
-      ? `Covering all ${gaps.gap} would take about ${euros(Math.round(most.cost / 10000) * 10000)}.`
-      : `Even with more money, only ${most.filled} can be ready within ${count(state.months, "month")}.`;
-
-  // One square for every person needed
-  const units = $("units");
-  units.classList.toggle("many", gaps.gap > 150);
-  const kinds = Object.keys(ROUTES);
-  units.replaceChildren(
-    ...kinds.flatMap((kind) => Array.from({ length: mix[kind] }, () => el("i", { style: `background:${ROUTES[kind].color}` }))),
-    ...Array.from({ length: mix.open }, () => el("i.open-fill")));
-  const key = [...kinds.map((kind) => [mix[kind], ROUTES[kind].label, el("i", { style: `background:${ROUTES[kind].color}` })]),
-    [mix.open, "still open", el("i.open-fill")]].filter(([n]) => n);
-  units.setAttribute("aria-label", `${gaps.gap} people needed: ${key.map(([n, label]) => `${n} ${label}`).join(", ")}.`);
-  $("legend").replaceChildren(...key.map(([n, label, swatch]) => el("span", {}, swatch, el("b", {}, n), label)));
-
-  $("recommend").hidden = !mix.filled;
-  $("recommend-title").textContent = `Recommended: ${listNames([mix.move && "internal moves", mix.retrain && "retraining", mix.hire && "hiring"].filter(Boolean))}`;
-  const more = mix.filled - hire.filled;
-  const versus = more > 0 ? [count(more, "more role"), "compared with hiring alone"]
-    : hire.cost > mix.cost ? [`${euros(hire.cost - mix.cost)} less`, "compared with hiring alone"]
-    : null;
-  const facts = [
-    ["Cost", euros(mix.cost)],
-    [`All ${mix.filled} ready within`, count(mix.readyIn, "month")],
-    mix.kept && ["At-risk people redeployed", count(mix.kept, "person", "people")],
-    versus && [versus[1], versus[0]],
-  ].filter(Boolean);
-  $("facts").replaceChildren(...facts.map(([name, value]) => el("div", {}, el("dt", {}, name[0].toUpperCase() + name.slice(1)), el("dd", {}, value))));
-
-  const parts = [["Growth", gaps.growth], ["Replacing people who leave", gaps.leavers], ["Replacing retirements", gaps.retirements]];
-  const largest = Math.max(...parts.map(([, n]) => n), 1);
-  $("why").replaceChildren(...parts.map(([name, n]) => el("div.why-row", {},
-    el("span", {}, name), el("i", { style: `width:${(100 * n) / largest}%` }), el("span", {}, n))));
+  const rows = [...roles.values()];
+  let left = gaps.leavers + gaps.retirements;
+  for (const r of rows) left -= r.leaving = growth ? Math.floor(r.exact) : Math.min(r.short, Math.floor(r.exact));
+  const order = [...rows].sort((a, b) => b.exact - b.leaving - (a.exact - a.leaving));
+  for (let i = 0; left > 0 && i < order.length * 3; i++) {
+    const r = order[i % order.length];
+    if (r.leaving < r.today && r.leaving < r.short) { r.leaving++; left--; }
+  }
+  for (const r of rows) {
+    r.staying = r.today - r.leaving;
+    r.needed = r.staying + r.short;
+  }
+  return rows.sort((a, b) => b.short - a.short);
 }
 
-// ---- Compare ----
+// Jobs in the chosen countries whose work ends within the period
+function endingWork() {
+  const jobs = new Map();
+  for (const t of data.teams) {
+    const role = data.roles.get(t.role);
+    if (!state.countries.includes(t.country) || role.area === state.area) continue;
+    const ending = Math.floor(Math.min(t.people, (t.endingPerYear * state.months) / 12));
+    if (!ending) continue;
+    const job = jobs.get(t.role) ?? { name: role.name, people: 0, sites: new Set() };
+    job.people += ending;
+    job.sites.add(t.site);
+    jobs.set(t.role, job);
+  }
+  return [...jobs.values()].sort((x, y) => y.people - x.people);
+}
 
-// How many of the roles that can't wait are needed, and filled by a strategy
+function drawShortfall() {
+  const { gaps } = plan;
+  const rows = byRole(gaps, state.growth);
+  const total = (key) => rows.reduce((sum, r) => sum + r[key], 0);
+  $("shortfall-title").textContent = gaps.gap
+    ? `${areaName()} will be ${count(gaps.gap, "person", "people")} short.`
+    : "You already have the people you need.";
+
+  const most = Math.max(...rows.map((r) => r.needed), 1);
+  $("roles").replaceChildren(el("table", {},
+    el("thead", {}, el("tr", {}, ["Job", "Today", "Leave or retire", "Needed", "Short"].map((h) => el("th", { scope: "col" }, h)), el("th.bar-col", { scope: "col" }, el("span.key", {}, el("i.staying"), "still there "), el("span.key", {}, el("i.open-fill"), "short")))),
+    el("tbody", {}, rows.map((r) => el("tr", {},
+      el("th", { scope: "row" }, r.role.name, el("small", {}, r.sites ? `${count(r.sites, "site")} in ${count(r.countries, "country", "countries")}` : "New role")),
+      el("td", {}, r.today), el("td", {}, r.leaving), el("td", {}, r.needed), el("td.strong", {}, r.short),
+      el("td.bar-col", {}, el("span.stack", { "aria-hidden": "true" },
+        r.staying ? el("i.staying", { style: `width:${(100 * r.staying) / most}%` }) : null,
+        r.short ? el("i.open-fill", { style: `width:${(100 * r.short) / most}%` }) : null))))),
+    el("tfoot", {}, el("tr", {}, el("th", { scope: "row" }, "Total"), ["today", "leaving", "needed", "short"].map((k) => el("td", {}, total(k))), el("td.bar-col")))));
+
+  const parts = [gaps.growth && `${gaps.growth} from growth`, gaps.leavers && `${gaps.leavers} from people leaving`, gaps.retirements && `${gaps.retirements} from retirement`].filter(Boolean);
+  $("reasons").textContent = gaps.gap ? `${listNames(parts)}.` : "";
+
+  const ending = endingWork();
+  const people = ending.reduce((sum, job) => sum + job.people, 0);
+  $("ending-title").textContent = people
+    ? `${count(people, "candidate")} whose work is ending`
+    : "No candidates: nobody's work is ending here";
+  const shown = ending.slice(0, 7), rest = ending.slice(7);
+  const line = (name, sites, n) => el("tr", {}, el("th", { scope: "row" }, name), el("td", {}, sites), el("td.strong", {}, n));
+  $("ending").replaceChildren(...(people ? [el("table", {},
+    el("thead", {}, el("tr", {}, ["Job", "Sites", "People"].map((h) => el("th", { scope: "col" }, h)))),
+    el("tbody", {}, shown.map((job) => line(job.name, job.sites.size, job.people)),
+      rest.length ? line(count(rest.length, "other job"), "", rest.reduce((sum, job) => sum + job.people, 0)) : null))] : []));
+}
+
+// ---- The options ----
+
+// How many of the urgent roles are needed, and filled by a strategy
 function urgent(strategy) {
   const isFirst = (row) => state.first.includes(row.role.id);
   return {
@@ -180,88 +209,187 @@ function urgent(strategy) {
   };
 }
 
-function choose(key) {
-  chosen = key;
-  showAll = false;
-}
-
-function drawCompare() {
+function verdict() {
   const { gaps, strategies: { mix, hire, retrain } } = plan;
-  const gap = gaps.gap || 1;
-  $("verdict").textContent = !gaps.gap ? "There is nothing to fill in this scenario."
-    : !mix.filled ? "No approach can fill a role with this time and budget."
-    : mix.filled > Math.max(hire.filled, retrain.filled) ? `Combining them covers the most: ${mix.filled} of ${gaps.gap} roles.`
-    : urgent(mix).needed ? "The combined plan puts your urgent roles first, even if another approach covers more people."
-    : mix.filled === hire.filled ? "Combining them adds nothing here: hiring alone does as well."
-    : "Combining them adds nothing here: retraining alone does as well.";
+  if (!gaps.gap) return "There is nothing to fill in this scenario.";
+  if (!mix.filled) return "No option can fill a role with this time and budget.";
+  const best = Math.max(hire.filled, retrain.filled);
+  if (mix.filled > best) return `Combining hiring and retraining fills ${mix.filled} of ${gaps.gap} roles, ${mix.filled - best} more than either alone.`;
+  if (urgent(mix).needed) return "The combined plan fills your urgent roles first, even if another option fills more roles.";
+  const single = mix.filled === hire.filled ? hire : retrain;
+  if (mix.cost < single.cost) return `Combining hiring and retraining fills the same ${mix.filled} roles for ${euros(single.cost - mix.cost)} less.`;
+  return `Combining hiring and retraining adds nothing here: ${single.name.toLowerCase()} does as well.`;
+}
 
+// Why the rest stays open
+function limit(strategy) {
+  if (!strategy.open) return "";
+  const most = strategy.curve.at(-1);
+  if (strategy.filled < most.filled) return `The budget runs out. ${most.filled === strategy.filled + strategy.open ? "All " : ""}${most.filled} could be filled for about ${euros(Math.ceil(most.cost / 10000) * 10000)}.`;
+  return strategy.key === "retrain" ? "Too few people have skills close enough." : "More money would not help: there is not enough time or hiring capacity.";
+}
+
+function bar(strategy, scale) {
+  return el("span.stack", { "aria-hidden": "true" },
+    Object.keys(ROUTES).filter((kind) => strategy[kind]).map((kind) => el("i", { style: `width:${(100 * strategy[kind]) / scale}%;background:${ROUTES[kind].color}` })),
+    strategy.open ? el("i.open-fill", { style: `width:${(100 * strategy.open) / scale}%` }) : null);
+}
+
+function drawOptions() {
+  const { gaps } = plan;
+  $("options-title").textContent = verdict();
+  const all = WAYS.map((key) => plan.strategies[key]);
   const focused = document.activeElement?.name === "way";
-  $("ways").replaceChildren(...WAYS.map((key) => {
-    const s = plan.strategies[key];
-    const radio = el("input", { type: "radio", name: "way", value: key, onchange: () => choose(key) });
-    radio.checked = key === chosen;
-    const { needed, filled } = urgent(s);
-    const rows = [
-      ["Cost", euros(s.cost)],
-      ["All ready within", s.filled ? count(s.readyIn, "month") : "No one"],
-      ["At-risk people redeployed", count(s.kept, "person", "people")],
-      needed && ["Urgent roles covered", `${filled} of ${needed}`],
-    ].filter(Boolean);
-    return el("label.way", {},
-      el("span.name", {}, radio, s.name),
-      el("span.big", {}, s.filled, el("small", {}, ` of ${gaps.gap} covered`)),
-      el("span.stack", { "aria-hidden": "true" },
-        Object.keys(ROUTES).filter((kind) => s[kind]).map((kind) => el("i", { style: `width:${(100 * s[kind]) / gap}%;background:${ROUTES[kind].color}` })),
-        s.open ? el("i.open-fill", { style: `width:${(100 * s.open) / gap}%` }) : null),
-      el("dl", {}, rows.map(([name, value]) => el("div", {}, el("dt", {}, name), el("dd", {}, value)))));
-  }));
+  const on = (s) => (s.key === chosen ? "td.on" : "td");
+  const rows = [
+    ["Roles filled", (s) => [el("b", {}, s.filled), ` of ${gaps.gap}`, bar(s, gaps.gap || 1)]],
+    ["Cost", (s) => euros(s.cost)],
+    ["Ready after", (s) => (s.filled ? count(s.readyIn, "month") : "No one")],
+    ["Jobs saved", (s) => s.kept],
+    all.some((s) => urgent(s).needed) && ["Urgent roles filled", (s) => `${urgent(s).filled} of ${urgent(s).needed}`],
+  ].filter(Boolean);
+  $("ways").replaceChildren(el("table", {},
+    el("thead", {}, el("tr", {}, el("td"), all.map((s) => {
+      const radio = el("input", { type: "radio", name: "way", value: s.key, onchange: () => { chosen = s.key; history.replaceState(null, "", address()); render(); } });
+      radio.checked = s.key === chosen;
+      return el(s.key === chosen ? "th.on" : "th", { scope: "col" }, el("label.way", {}, radio, s.name));
+    }))),
+    el("tbody", {}, rows.map(([name, value]) => el("tr", {}, el("th", { scope: "row" }, name), all.map((s) => el(on(s), {}, value(s))))))));
   if (focused) $("ways").querySelector("input:checked").focus();
-
   drawCurve($("curve"), plan, (budget) => { state.budget = budget; update(); });
-  if ($("drivers").open) drawDrivers();
 }
 
-function drawDrivers() {
-  const useCost = plan.strategies.mix.open === 0;
-  $("tests-note").textContent = `How ${useCost ? "the cost" : "the number of open roles"} changes in the combined plan if one assumption is off by 25%.`;
-  drawTests($("tests"), testAssumptions(data, state, assumptions), useCost);
-}
-
-// ---- Plan ----
+// ---- The plan, one block for every role ----
 
 function drawPlan() {
-  const focused = document.activeElement?.name === "way-plan";
-  $("switch").replaceChildren(...WAYS.map((key) => {
-    const radio = el("input", { type: "radio", name: "way-plan", value: key, onchange: () => { choose(key); drawPlan(); } });
-    radio.checked = key === chosen;
-    return el("label", {}, radio, STRATEGIES[key].name);
-  }));
-  if (focused) $("switch").querySelector("input:checked").focus();
-
-  drawFirst();
+  const { gaps } = plan;
   const strategy = plan.strategies[chosen];
-  $("flow-note").textContent = !plan.gaps.gap ? "There is nothing to fill."
-    : strategy.open ? `${strategy.filled} covered, ${strategy.open} still open. Hatched parts are open roles.`
-    : "Every role is covered.";
-  drawFlow($("flow"), plan, strategy, data);
-  drawSteps(strategy);
-  drawGaps();
+  $("plan-title").textContent = !gaps.gap ? "There is nothing to fill."
+    : !strategy.filled ? `None of the ${count(gaps.gap, "role")} can be filled.`
+    : `${strategy.filled} of ${gaps.gap} roles filled for ${euros(strategy.cost)}, ready in ${count(strategy.readyIn, "month")}`;
+
+  const groups = new Map();
+  for (const r of gaps.rows) {
+    if (!r.gap) continue;
+    const g = groups.get(r.role.id) ?? { role: r.role, gap: 0, filled: 0, cost: 0, steps: [] };
+    g.gap += r.gap;
+    groups.set(r.role.id, g);
+  }
+  for (const s of strategy.steps) {
+    const g = groups.get(s.demand.role.id);
+    g.filled += s.people;
+    g.cost += s.total;
+    g.steps.push(s);
+  }
+  const isUrgent = (g) => state.first.includes(g.role.id);
+  const list = [...groups.values()].sort((a, b) => isUrgent(b) - isUrgent(a) || (b.filled > 0) - (a.filled > 0) || b.gap - a.gap);
+  const opened = new Set([...document.querySelectorAll(".line[open]")].map((d) => d.dataset.line));
+  const focused = document.activeElement?.dataset?.first;
+  const tick = state.months > 18 ? 6 : state.months > 8 ? 3 : 1;
+  const marks = Array.from({ length: Math.floor(state.months / tick) + 1 }, (_, i) => i * tick);
+  $("groups").style.setProperty("--tick", `${(100 * tick) / state.months}%`);
+  $("groups").hidden = !list.length;
+  $("groups").replaceChildren(
+    el("div.head", { "aria-hidden": "true" }, el("span", {}, "Who"), el("span", {}, "How"),
+      el("span.months", {}, marks.map((m) => el("i", { style: `left:${(100 * m) / state.months}%` }, m ? m : "Month 0"))), el("span.cost", {}, "Cost")),
+    ...list.map((g) => {
+      const box = el("input", { type: "checkbox", "data-first": g.role.id, "aria-label": `${g.role.name} is urgent`, onchange: () => {
+        state.first = box.checked ? [...state.first, g.role.id] : state.first.filter((x) => x !== g.role.id);
+        update();
+      } });
+      box.checked = isUrgent(g);
+      return el("section.group", { "aria-label": g.role.name },
+        el("header", {},
+          el("h2", {}, g.role.name),
+          list.length > 1 ? el("label.urgent", {}, box, "Urgent") : null,
+          el("span.filled", {}, `${g.filled} of ${g.gap} filled`),
+          el("span.cost", {}, g.cost ? euros(g.cost) : "")),
+        joinSteps(g.steps).map((line) => planLine(line, opened)));
+    }),
+    strategy.open ? el("p.left", {}, el("b", {}, `${count(strategy.open, "role")} still open.`), ` ${limit(strategy)}`) : "");
+  if (focused) $("groups").querySelector(`[data-first="${focused}"]`)?.focus();
+  $("added").replaceChildren(...addedRoles());
+  drawQuestions(strategy, list);
 }
 
-// Roles that can't wait. Without a choice, the plan starts with the cheapest roles.
-function drawFirst() {
-  const roles = new Map();
-  for (const r of plan.gaps.rows) if (r.gap) roles.set(r.role.id, r.role.name);
-  const focused = document.activeElement?.dataset?.first;
-  $("first").hidden = roles.size < 2;
-  $("first-roles").replaceChildren(...[...roles].map(([id, name]) => {
-    const on = state.first.includes(id);
-    return el("button", { type: "button", "aria-pressed": String(on), "data-first": id, onclick: () => {
-      state.first = on ? state.first.filter((x) => x !== id) : [...state.first, id];
-      update();
-    } }, name);
+// ---- Questions, answered by the planner itself ----
+
+function drawQuestions(strategy, groups) {
+  const { gaps } = plan;
+  const more = 200000, extra = 6;
+  const roles = (n) => count(n, "role");
+  const questions = [
+    strategy.open && [`Which ${strategy.open === 1 ? "role is" : `${strategy.open} roles are`} still open?`, () =>
+      `${groups.filter((g) => g.gap > g.filled).map((g) => `${g.gap - g.filled} ${g.role.name}${g.gap - g.filled === 1 ? "" : "s"}`).join(", ")}.`],
+    strategy.open && [`What if we had ${euros(more)} more?`, () => {
+      const n = filledAt(strategy.curve, state.budget + more) - strategy.filled;
+      return n ? `${n} more ${n === 1 ? "role" : "roles"} would be filled, ${strategy.filled + n} of ${gaps.gap}.` : "Nothing would change. Time and people are the limit, not money.";
+    }],
+    state.months + extra <= 36 && [`What if we had ${extra} more months?`, () => {
+      const later = makePlan(data, { ...state, months: state.months + extra }, assumptions);
+      const s = later.strategies[chosen];
+      return `More people would leave by then, so ${later.gaps.gap} would be missing instead of ${gaps.gap}. The same budget would fill ${s.filled} instead of ${strategy.filled}.`;
+    }],
+    strategy.steps.length && ["What happens if we only hire?", () => {
+      const { hire, mix } = plan.strategies;
+      return `Hiring alone fills ${hire.filled} roles for ${euros(hire.cost)}. The combined plan fills ${mix.filled} for ${euros(mix.cost)} and saves ${count(mix.kept, "job")} of people whose work is ending.`;
+    }],
+    gaps.gap && ["Which assumption matters most?", () => {
+      const key = plan.strategies.mix.open ? "open" : "cost";
+      const [top] = testAssumptions(data, state, assumptions).sort((a, b) => Math.max(Math.abs(b.less[key]), Math.abs(b.more[key])) - Math.max(Math.abs(a.less[key]), Math.abs(a.more[key])));
+      const change = Math.max(Math.abs(top.less[key]), Math.abs(top.more[key]));
+      return change ? `${TEST_NAMES[top.key]}. If it is off by 25%, the combined plan changes by up to ${key === "open" ? roles(change) : euros(change)}.` : "None of them changes the combined plan when it is off by 25%.";
+    }],
+  ].filter(Boolean);
+  $("questions").replaceChildren(...questions.map(([question, answer]) => {
+    const details = el("details", { name: "question" }, el("summary", {}, question));
+    details.addEventListener("toggle", () => { if (details.open && details.children.length === 1) details.append(el("p", {}, answer())); });
+    return details;
   }));
-  if (focused) $("first-roles").querySelector(`[data-first="${focused}"]`)?.focus();
+}
+
+// Steps with the same job, route and country make one line
+function joinSteps(steps) {
+  const lines = new Map();
+  for (const s of steps) {
+    const key = [s.demand.role.id, s.demand.country, s.kind, s.team?.role ?? ""].join("|");
+    const line = lines.get(key) ?? { key, kind: s.kind, country: s.demand.country, people: 0, cost: 0, months: 0, steps: [] };
+    line.people += s.people;
+    line.cost += s.total;
+    line.months = Math.max(line.months, s.months);
+    line.steps.push(s);
+    lines.set(key, line);
+  }
+  return [...lines.values()].sort((a, b) => b.people - a.people);
+}
+
+const siteOf = (s) => (s.team.country === s.demand.country ? s.team.siteName : `${s.team.siteName}, ${data.countries.get(s.team.country).name}`);
+
+function planLine(line, opened) {
+  const [first] = line.steps;
+  const hire = line.kind === "hire";
+  const color = ROUTES[line.kind].color;
+  const ready = Math.ceil(line.months - 1e-9);
+  const details = el("details.line", { "data-line": line.key }, el("summary", {},
+    el("span.who", {}, el("b", {}, line.people), ` ${hire ? "new hire" : data.roles.get(first.team.role).name}${line.people === 1 ? "" : "s"}, ${data.countries.get(line.country).name}`),
+    el("span.how", {}, ROUTES[line.kind].name),
+    el("span.time", {}, el("i", { style: `width:${Math.min(100, (100 * line.months) / state.months)}%;background:${color}` }), el("em", {}, `${ready} ${ready === 1 ? "month" : "months"}`)),
+    el("span.cost", {}, euros(line.cost))));
+  const fill = () => {
+    if (!details.open || details.children.length > 1) return;
+    if (hire) return details.append(explain(first));
+    details.append(el("div.sites", {}, line.steps.map((s) => el("details.site", { open: line.steps.length === 1 },
+      el("summary", {}, `${s.people} from ${siteOf(s)}, ${euros(s.total)}`), explain(s)))));
+  };
+  details.addEventListener("toggle", fill);
+  if (opened.has(line.key)) { details.open = true; fill(); }
+  return details;
+}
+
+function addedRoles() {
+  return state.extra.map((x, i) => el("div.added", {},
+    `${x.count} × ${x.role.name} in ${inText(x.country)} ${x.count === 1 ? "was" : "were"} added by you.`,
+    el("button.quiet", { type: "button", onclick: () => { state.extra.splice(i, 1); update(); $("add-role").focus(); } }, "Remove")));
 }
 
 const skillName = (id) => data.skills.get(id).name;
@@ -285,8 +413,7 @@ function explain(step) {
       ], [each("Total"), step.cost])),
       el("div", {}, el("h3", {}, "Time"), el("ul", {},
         el("li", {}, el("span", {}, "Until the first day"), el("span", {}, months(demand.role.hireMonths))),
-        el("li", {}, el("span", {}, "Until fully productive"), el("span", {}, months(step.months))))),
-      el("p.why-note", {}, `Recruiters in ${inText(country.id)} can bring in about ${count(country.hiresPerMonth, "person", "people")} a month for this plan.`));
+        el("li", {}, el("span", {}, "Until fully productive"), el("span", {}, months(step.months))))));
   }
   const skills = [...step.fit.skills].sort((a, b) => b.share - a.share).map((s) => {
     const note = s.share >= 0.99 ? "has it" : s.via === s.skill ? "needs a higher level" : s.share > 0 ? `related: ${skillName(s.via)}` : "new";
@@ -294,7 +421,7 @@ function explain(step) {
   });
   const replacement = step.replaced
     ? `${step.replaced === step.people ? "Their" : `For ${step.replaced} of them, the`} current team still needs the role, so hiring a replacement is included.`
-    : "Their current work is ending, so nobody has to be replaced.";
+    : "";
   const rows = [
     [`Courses, ${months(step.training)}`, parts.course],
     [`Learning in ${Math.round(assumptions.studyShare * 100)}% of working time`, parts.timeToLearn],
@@ -308,47 +435,10 @@ function explain(step) {
   return el("div.why", {},
     el("div", {}, el("h3", {}, `Skills covered: ${Math.round(step.fit.share * 100)}%`), el("ul", {}, skills)),
     el("div", {}, el("h3", {}, "Cost"), costList(rows, total)),
-    el("p.why-note", {}, `${replacement} Ready after ${months(step.months)}, including two months to hand over the old job.`));
+    el("p.why-note", {}, `${replacement} Ready after ${months(step.months)}, including two months to hand over the old job.`.trim()));
 }
 
-function drawSteps(strategy) {
-  const box = $("steps");
-  if (!strategy.steps.length) {
-    box.replaceChildren(el("p.empty", {}, plan.gaps.gap ? "No role can be filled this way. Try more time, more budget or another approach." : "There is nothing to fill."));
-    return;
-  }
-  const steps = showAll ? strategy.steps : strategy.steps.slice(0, FIRST_STEPS);
-  const rows = steps.map((s) => {
-    const to = data.countries.get(s.demand.country).name;
-    const from = s.kind === "hire"
-      ? [`New ${s.people === 1 ? "hire" : "hires"}`, el("small", {}, "from outside")]
-      : [data.roles.get(s.team.role).name, el("small", {}, `${s.team.siteName}, ${data.countries.get(s.team.country).name}`)];
-    const details = el("details.step", {}, el("summary", {},
-      el("span.n", {}, el("i", { style: `background:${ROUTES[s.kind].color}` }), s.people),
-      el("span", {}, from),
-      el("span.to", {}, s.demand.role.name, el("small", {}, `${ROUTES[s.kind].name}, ${to}`)),
-      el("span.num-col", {}, euros(s.total)),
-      el("span.num-col.ready", {}, `${Math.ceil(s.months - 1e-9)} months`)));
-    details.addEventListener("toggle", () => { if (details.open && details.children.length === 1) details.append(explain(s)); });
-    return details;
-  });
-  const rest = strategy.steps.length - steps.length;
-  box.replaceChildren(
-    el("div.steps-head", { "aria-hidden": "true" }, el("span", {}, "People"), el("span", {}, "From"), el("span", {}, "To"), el("span.num-col", {}, "Cost"), el("span.num-col", {}, "Ready in")),
-    ...rows,
-    ...(rest ? [el("button.quiet", { type: "button", onclick: () => { showAll = true; drawSteps(strategy); box.querySelectorAll("summary")[FIRST_STEPS].focus(); } }, `Show ${count(rest, "more step")}`)] : []));
-}
-
-function drawGaps() {
-  const { gaps } = plan;
-  const one = (n) => (Math.round(n * 10) / 10).toLocaleString("en-GB");
-  $("gaps").replaceChildren(el("table", {},
-    el("thead", {}, el("tr", {}, ["Role", "Country", "Today", "Growth", "Leavers", "Retirements", "Roles needed"].map((h) => el("th", { scope: "col" }, h)))),
-    el("tbody", {}, gaps.rows.map((r) => el("tr", {}, [r.role.name, data.countries.get(r.country).name, r.today, one(r.growth), one(r.leavers), one(r.retirements), r.gap].map((v) => el("td", {}, v))))),
-    el("tfoot", {}, el("tr", {}, ["Total", "", gaps.today, gaps.growth, gaps.leavers, gaps.retirements, gaps.gap].map((v) => el("td", {}, v))))));
-}
-
-// ---- Scenario ----
+// ---- Scenario form ----
 
 function drawCountries() {
   $("countries").replaceChildren(...countriesOf(state.area).map(([code, people]) => {
@@ -364,53 +454,50 @@ function drawCountries() {
 
 function showScenario(except) {
   const set = (id, value) => { if (id !== except) $(id).value = value; };
+  set("area", state.area);
   set("growth", Math.round(state.growth * 100));
-  set("growth-slider", Math.round(state.growth * 100));
   set("months", state.months);
-  set("months-slider", state.months);
   set("budget", state.budget.toLocaleString("en-GB"));
-  set("budget-slider", state.budget);
-  for (const radio of $("areas").querySelectorAll("input")) radio.checked = radio.value === state.area;
+  $("country-names").textContent = state.countries.length > 3 ? count(state.countries.length, "country", "countries") : state.countries.map((c) => data.countries.get(c).name).join(", ");
   for (const box of $("countries").querySelectorAll("input")) box.checked = state.countries.includes(box.value);
 }
 
 function connectScenario() {
-  $("areas").append(...data.areas.map((a) => el("label", {}, el("input", { type: "radio", name: "area", value: a.id, onchange: () => {
-    state.area = a.id;
+  $("area").append(...data.areas.map((a) => el("option", { value: a.id }, a.name)));
+  $("area").addEventListener("change", (e) => {
+    state.area = e.target.value;
     const available = countriesOf(state.area).map(([code]) => code);
     const kept = state.countries.filter((c) => available.includes(c));
     state.countries = kept.length ? kept : available.slice(0, 3);
     drawCountries();
     update();
-  } }), a.name)));
+  });
   drawCountries();
   $("all-countries").addEventListener("click", () => {
     state.countries = countriesOf(state.area).map(([code]) => code);
     update();
   });
-  $("scenario").addEventListener("submit", (e) => e.preventDefault());
   const connect = (id, low, high, apply) => {
-    for (const field of [id, `${id}-slider`]) {
-      $(field).addEventListener("input", (e) => {
-        const typed = e.target.value.replace(/[^\d]/g, "");
-        if (typed === "") return;
-        apply(clamp(+typed, low, high));
-        update(field);
-      });
-      // Leaving the field shows the value actually used
-      $(field).addEventListener("change", () => showScenario());
-    }
+    $(id).addEventListener("input", (e) => {
+      const typed = e.target.value.replace(/[^\d]/g, "");
+      if (typed === "") return;
+      apply(clamp(+typed, low, high));
+      update(id);
+    });
+    // Leaving the field shows the value actually used
+    $(id).addEventListener("change", () => showScenario());
   };
   connect("growth", 0, 50, (n) => (state.growth = n / 100));
   connect("months", 3, 36, (n) => (state.months = n));
   connect("budget", 0, 20000000, (n) => (state.budget = n));
-}
 
-function drawPreview() {
-  const { gaps, strategies: { mix } } = plan;
-  $("preview").textContent = gaps.gap
-    ? `${count(gaps.gap, "person", "people")} needed, ${mix.filled} covered for ${euros(mix.cost)}.`
-    : "Nobody extra is needed.";
+  // The two drop-downs close on a click elsewhere or Escape
+  const pops = [...document.querySelectorAll(".pop")];
+  document.addEventListener("click", (e) => { for (const pop of pops) if (!pop.contains(e.target)) pop.open = false; });
+  document.addEventListener("keydown", (e) => {
+    const pop = e.key === "Escape" && pops.find((p) => p.open);
+    if (pop) { pop.open = false; pop.querySelector("summary").focus(); }
+  });
 }
 
 function drawAssumptions() {
@@ -500,10 +587,7 @@ function drawMatch(focusOn) {
       }) : el("p.note", {}, "Add at least one skill to see who comes close.")),
     ids.length ? el("form.add-role", { onsubmit: (e) => { e.preventDefault(); addRole(jobs, +people.value, country.value); } },
       el("label", {}, "Role name", name), el("label", {}, "People", people), el("label", {}, "Country", country),
-      el("button", { type: "submit" }, "Add to the plan")) : "",
-    state.extra.length ? el("div.add-role", {}, state.extra.map((x, i) => el("div.added", {},
-      `${x.count} × ${x.role.name} in ${inText(x.country)} ${x.count === 1 ? "is" : "are"} in the plan.`,
-      el("button.quiet", { type: "button", onclick: () => { state.extra.splice(i, 1); update(); $("add-skill").focus(); } }, "Remove")))) : "");
+      el("button", { type: "submit" }, "Add to the plan")) : "");
   if (focusOn) $(focusOn)?.focus();
 }
 
@@ -518,7 +602,24 @@ function addRole(jobs, people, country) {
   };
   state.extra.push({ role, country, count: clamp(Math.round(people) || 1, 1, 50) });
   plan = makePlan(data, state, assumptions);
-  go("overview");
+  go("plan");
+}
+
+// ---- PDF report ----
+
+function report() {
+  drawReport($("report"), {
+    data, plan, state, assumptions, chosen, area: areaName(), where: where(), verdict: verdict(), limit: limit(plan.strategies[chosen]),
+    rows: byRole(plan.gaps, state.growth), fields: ASSUMPTION_FIELDS, ways: WAYS,
+  });
+}
+
+function savePdf() {
+  // The browser suggests the page title as the file name
+  const title = document.title;
+  document.title = `Workforce plan ${areaName()} ${new Date().toISOString().slice(0, 10)}`;
+  addEventListener("afterprint", () => (document.title = title), { once: true });
+  print();
 }
 
 // ---- Start ----
@@ -533,12 +634,14 @@ async function start() {
   matcher = makeMatcher(decodeVectors(vectors), catalogue.skills);
   data = prepare(catalogue, teams, matcher);
 
+  $("legend").append(
+    ...Object.values(ROUTES).map((r) => el("span", {}, el("i", { style: `background:${r.color}` }), r.name)),
+    el("span", {}, el("i.open-fill"), "Still open"));
   readAddress();
   connectScenario();
   connectDescribe();
   drawAssumptions();
   $("reset").addEventListener("click", () => { assumptions = { ...ASSUMPTIONS }; drawAssumptions(); update(); });
-  $("drivers").addEventListener("toggle", () => { if ($("drivers").open) drawDrivers(); });
   document.addEventListener("click", (e) => {
     const link = e.target.closest("a[data-view]");
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -551,6 +654,8 @@ async function start() {
   });
   // Back, forward and hand-typed addresses
   addEventListener("popstate", () => { readAddress(); drawCountries(); update(); });
+  for (const button of document.querySelectorAll(".save-pdf")) button.addEventListener("click", savePdf);
+  addEventListener("beforeprint", report);
   let width = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; render(); } });
   update();
@@ -558,6 +663,6 @@ async function start() {
 
 start().catch((error) => {
   console.error(error);
-  $("headline").textContent = "The data could not be loaded.";
-  $("reason").textContent = "Open the app through a web server, not by double-clicking the file. The README shows how.";
+  $("load-error").hidden = false;
+  $("load-error").textContent = "The data could not be loaded. Open the app through a web server, not by double-clicking the file. The README shows how.";
 });

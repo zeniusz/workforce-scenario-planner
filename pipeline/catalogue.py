@@ -156,7 +156,7 @@ ROLES = {
 
 # code: (name, region, pay index where Austria = 1, people, cities)
 COUNTRIES = {
-    "AT": ("Austria", "Europe", 1.00, 1010, "Wien Linz Graz Wels Steyr Villach Salzburg Bludenz Amstetten Kapfenberg"),
+    "AT": ("Austria", "Europe", 1.00, 1010, "Vienna Linz Graz Wels Steyr Villach Salzburg Bludenz Amstetten Kapfenberg"),
     "DE": ("Germany", "Europe", 1.05, 1330, "Stuttgart Augsburg Schongau Dresden Hannover Bremen Kassel Ulm Chemnitz Mannheim Bochum Rosenheim"),
     "US": ("United States", "Americas", 1.25, 940, "Houston Tulsa Denver Pittsburgh Charlotte Detroit Phoenix Portland Fort_Worth Tampa Cleveland"),
     "CN": ("China", "Asia-Pacific", 0.55, 742, "Shanghai Changzhou Suzhou Tianjin Chengdu Shenyang Wuhan Xi'an Qingdao Guangzhou"),

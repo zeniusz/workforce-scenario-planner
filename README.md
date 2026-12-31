@@ -1,27 +1,134 @@
 # Workforce Scenario Planner
 
-Do we have the people for where the business is going? Set a growth scenario and see whether to hire, retrain or move people, what it costs and why.
+**See who will be missing when part of a company grows, and the cheapest way to fill the roles.**
 
-All companies, people and figures are made up. It plans for teams and never scores a person.
+[Open the live app](https://zeniusz.github.io/workforce-scenario-planner/)
 
-## Run it
+![The plan: each line shows who fills a role, how, by when and at what cost](docs/plan.png)
+
+## The problem
+
+A manufacturer wants its automation business to grow 15% in two years. It needs more robotics technicians and controls developers. At the same time people leave and retire, and work is ending in other teams.
+
+HR has to answer three questions, usually from separate spreadsheets:
+
+- Who will be missing, where and why?
+- Should we hire, retrain or move people?
+- What does it cost, and will they be ready in time?
+
+Hiring for every role is the easy answer, but often not the best one. People whose work is ending may already have most of the skills.
+
+## What the app does
+
+Set the scenario at the top: business area, growth, time, budget and countries. Every change updates three views at once.
+
+### Missing people
+
+Which jobs will be short, and whose work is ending in the same countries.
+
+![Missing people: today, leaving, needed and short for each job](docs/missing.png)
+
+### Options
+
+Hiring only, retraining only and a combination, side by side. Click the chart to try another budget.
+
+![Options: three ways to fill the roles and what each budget achieves](docs/options.png)
+
+### Plan
+
+Who fills which role, by when and at what cost (first picture above). Open a line for its skills and cost calculation, or mark a role as urgent. Questions such as "What if we had €200,000 more?" are answered from the plan's own numbers.
+
+### A role nobody has yet
+
+Describe a new job in plain English. The app suggests the skills it needs and the current jobs that come closest.
+
+![A described role with its suggested skills and closest current jobs](docs/new-role.png)
+
+### PDF report and phone
+
+Save the result as a two-page PDF. Everything also works on a phone.
+
+![The two-page PDF report](docs/report.png)
+
+![The three views on a phone](docs/phone.png)
+
+### Example
+
+Automation grows 15% in Austria, Germany and the United States within 24 months, with €500,000 to spend. 68 people will be missing: 32 from growth, 34 from people leaving and 2 from retirement.
+
+| Option | Roles filled | Cost | Jobs saved |
+|---|---|---|---|
+| **Combined** | **28 of 68** | €486,491 | 16 |
+| Hiring only | 23 of 68 | €493,609 | 0 |
+| Retraining only | 21 of 68 | €471,530 | 15 |
+
+"Jobs saved" counts people whose current work is ending and who get a new role. Filling all 68 roles would cost about €1.6 million.
+
+## How it works
+
+- **Data.** A script creates a fictional company with 7,500 people in 691 teams, 150 sites and 40 countries, with 48 jobs and 73 skills.
+- **Planning.** The planner compares possible hires, moves and retraining together, using minimum-cost flow. It fills as many roles as the budget allows, at the lowest cost.
+- **New roles.** You describe the work in English. A small language model (MiniLM) runs in your browser and suggests the skills and the closest current jobs. You can correct the skills before adding the role.
+- **Privacy.** There is no server. Your description is never sent anywhere.
+
+It is plain HTML, CSS and JavaScript. The language model does not calculate the plan or write the answers.
+
+## Design
+
+The app is for an HR manager with a few minutes, so the answer comes first.
+
+- **One place for the scenario.** The controls stay on top, and results change as you type.
+- **Headings give the answer**, for example "Automation will be 68 people short".
+- **The plan looks like a production schedule**, a format people in manufacturing know. Every bar uses the same time scale.
+- **Colour has a meaning.** Green is move, blue is retrain, orange is hire. The set was checked for colour blindness, and every bar also has a text label.
+- **Details stay closed** until you open them.
+
+The first version had more screens, a flow diagram and longer texts. It was hard to follow, so they were removed.
+
+## How it was tested
+
+| Check | Result |
+|---|---|
+| Planner compared with SciPy's solver | 300 random scenarios, no differences |
+| Suggested skills for 30 job descriptions | 29 of 38 expected skills found (22 with word matching alone) |
+| Closest current job for the same 30 | First suggestion right for 19, in the top three for 24 |
+| App in a real browser | Every view at desktop and phone size, by keyboard, and the PDF |
+| Accessibility (axe) | No problems found on desktop or phone |
+
+The 30 descriptions were written by the same author as the skill list, so real descriptions could score lower.
+
+## Limits
+
+- All people and figures are invented, including costs, pay and leaving rates. The results show the method, not real savings.
+- Costs cover recruiting, training and moving, not salaries.
+- It plans for teams. It holds no names and never scores a person.
+- Real use needs the company's own data, a data protection review and the works council's agreement.
+- Describing a new role works in English only. The first use downloads about 23 MB from jsDelivr and Hugging Face.
+
+## Run it yourself
+
+You need [Python](https://www.python.org/downloads/). In the project folder, run:
 
 ```
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000
+Then open http://localhost:8000.
 
-## Screens
+To run the tests, you also need [Node.js](https://nodejs.org/):
 
-- **Overview**: how many people are missing, how many the budget covers, and the recommendation
-- **Compare**: combined, hiring only and retraining only
-- **Plan**: who moves where, with each cost calculation
-- **New role**: describe a job in English; a small AI model in the browser finds the closest current jobs
-- **Scenario**: growth, countries, time, budget and assumptions
+```
+pip install -r requirements-dev.txt
+node --test tests/engine.test.mjs
+python tests/test_solver.py
+python tests/test_app.py
+python tests/eval_skills.py
+```
 
-## Limits
+## Files
 
-- Data and costs are invented; real use needs the company's own figures, a data protection review and works council agreement.
-- The AI matching is English only and was tested on a small set written by the same author as the skill descriptions.
-- The AI library and model are downloaded from jsdelivr and Hugging Face on first use.
+- `js/engine.js`: shortfall and planner
+- `js/skills.js`: skills matching
+- `js/app.js`, `js/charts.js`, `js/report.js`: screens, charts and PDF
+- `pipeline/`: creates the fictional data
+- `tests/`: all checks

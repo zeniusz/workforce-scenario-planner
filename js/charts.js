@@ -1,9 +1,9 @@
-// Drawing helpers and the three charts. Text always goes in as text, never as HTML.
+// Drawing helpers and the two charts. Text always goes in as text, never as HTML.
 
 export const ROUTES = {
-  move: { name: "Move", label: "move internally", color: "var(--move)" },
-  retrain: { name: "Retrain", label: "retrain", color: "var(--retrain)" },
-  hire: { name: "Hire", label: "hire from outside", color: "var(--hire)" },
+  move: { name: "Move", color: "var(--move)" },
+  retrain: { name: "Retrain", color: "var(--retrain)" },
+  hire: { name: "Hire", color: "var(--hire)" },
 };
 
 const euro = new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
@@ -43,143 +43,9 @@ function showTip(event, ...content) {
 }
 const hideTip = () => (tip().hidden = true);
 
-// ---- Where the people come from ----
-
-const MOST_SOURCES = 11;
-
-function flows(plan, strategy, data) {
-  const targets = new Map();
-  for (const row of plan.gaps.rows) {
-    if (!row.gap) continue;
-    const t = targets.get(row.role.id) ?? { name: row.role.name, gap: 0, filled: 0, parts: { move: 0, retrain: 0, hire: 0 } };
-    t.gap += row.gap;
-    targets.set(row.role.id, t);
-  }
-  const sources = new Map();
-  for (const step of strategy.steps) {
-    const hire = step.kind === "hire";
-    const name = hire ? `New hires, ${data.countries.get(step.demand.country).name}` : data.roles.get(step.team.role).name;
-    const s = sources.get(name) ?? { name, hire, people: 0, to: new Map() };
-    const target = step.demand.role.id;
-    const key = `${target}|${step.kind}`;
-    s.people += step.people;
-    s.to.set(key, (s.to.get(key) ?? 0) + step.people);
-    sources.set(name, s);
-    const t = targets.get(target);
-    t.filled += step.people;
-    t.parts[step.kind] += step.people;
-  }
-  // Internal teams first, largest on top; small sources are folded together
-  const list = [...sources.values()].sort((a, b) => a.hire - b.hire || b.people - a.people);
-  const folded = [];
-  for (const hire of [false, true]) {
-    const group = list.filter((s) => s.hire === hire);
-    const room = hire ? 4 : MOST_SOURCES - 4;
-    folded.push(...group.slice(0, group.length > room ? room - 1 : room));
-    if (group.length > room) {
-      const rest = { name: hire ? "New hires, other countries" : "Other jobs", hire, people: 0, to: new Map() };
-      for (const s of group.slice(room - 1)) {
-        rest.people += s.people;
-        for (const [key, n] of s.to) rest.to.set(key, (rest.to.get(key) ?? 0) + n);
-      }
-      folded.push(rest);
-    }
-  }
-  // Put each role level with the people who fill it, and roles nobody fills last
-  const middle = (id) => {
-    let sum = 0, n = 0;
-    folded.forEach((s, i) => { for (const [key, k] of s.to) if (key.startsWith(`${id}|`)) { sum += i * k; n += k; } });
-    return n ? sum / n : Infinity;
-  };
-  const ordered = [...targets.entries()].map(([id, t]) => ({ id, ...t, middle: middle(id) }));
-  ordered.sort((a, b) => (a.middle === b.middle ? b.gap - a.gap : a.middle - b.middle));
-  return { sources: folded, targets: ordered };
-}
-
-export function drawFlow(box, plan, strategy, data) {
-  const { sources, targets } = flows(plan, strategy, data);
-  if (!targets.length) return box.replaceChildren();
-  if (box.clientWidth < 640) return drawRoleBars(box, targets);
-
-  const width = box.clientWidth, side = Math.min(250, width * 0.24), bar = 12, gap = 12, least = 22;
-  const total = targets.reduce((sum, t) => sum + t.gap, 0);
-  const unit = Math.min(9, Math.max(0.6, 430 / total));
-  const place = (items, size) => {
-    let y = 0;
-    for (const item of items) {
-      item.h = size(item) * unit;
-      item.y = y + Math.max(0, (least - item.h) / 2);
-      item.used = 0;
-      y += Math.max(least, item.h) + gap;
-    }
-    return y - gap;
-  };
-  const height = Math.max(place(sources, (s) => s.people), place(targets, (t) => t.gap));
-  // Centre the shorter column
-  for (const [items, size] of [[sources, (s) => s.people], [targets, (t) => t.gap]]) {
-    const own = place(items, size);
-    for (const item of items) item.y += (height - own) / 2;
-  }
-
-  const left = side, right = width - side;
-  const ribbons = [], nodes = [];
-  const order = Object.keys(ROUTES);
-  // Ribbons arrive at each role in the order of their sources
-  for (const t of targets) t.next = t.y;
-  for (const s of sources) {
-    let y = s.y;
-    const outgoing = [...s.to].sort((a, b) => {
-      const [ra, ka] = a[0].split("|"), [rb, kb] = b[0].split("|");
-      return targets.findIndex((t) => t.id === ra) - targets.findIndex((t) => t.id === rb) || order.indexOf(ka) - order.indexOf(kb);
-    });
-    for (const [key, n] of outgoing) {
-      const [id, kind] = key.split("|");
-      const t = targets.find((x) => x.id === id);
-      const h = n * unit, x1 = left + bar, x2 = right - bar, mid = (x1 + x2) / 2;
-      ribbons.push(svg("path.ribbon", {
-        d: `M${x1},${y}C${mid},${y} ${mid},${t.next} ${x2},${t.next}V${t.next + h}C${mid},${t.next + h} ${mid},${y + h} ${x1},${y + h}Z`,
-        fill: ROUTES[kind].color,
-        onpointermove: (e) => showTip(e, el("b", {}, count(n, "person", "people")), `${s.name} to ${t.name}`),
-        onpointerleave: hideTip,
-      }));
-      y += h;
-      t.next += h;
-    }
-    nodes.push(
-      svg("rect", { x: left, y: s.y, width: bar, height: Math.max(2, s.h), rx: 2, fill: "var(--ink)" }),
-      svg("text", { x: left - 12, y: s.y + s.h / 2, "text-anchor": "end", "dominant-baseline": "central" }, `${s.name} `, svg("tspan.soft", {}, s.people)),
-    );
-  }
-  for (const t of targets) {
-    const filled = t.filled * unit;
-    if (filled) nodes.push(svg("rect", { x: right - bar, y: t.y, width: bar, height: filled, rx: 2, fill: "var(--ink)" }));
-    if (t.gap > t.filled) nodes.push(svg("rect", { x: right - bar, y: t.y + filled + (filled ? 1 : 0), width: bar, height: Math.max(2, t.h - filled - 1), rx: 2, fill: "url(#open)" }));
-    nodes.push(
-      svg("text", { x: right + 12, y: t.y + t.h / 2, "dominant-baseline": "central" }, `${t.name} `, svg("tspan.soft", {}, `${t.filled} of ${t.gap}`)),
-    );
-  }
-  const hatch = svg("pattern", { id: "open", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
-    svg("rect", { width: 6, height: 6, fill: "#d5ded8" }), svg("rect", { width: 2, height: 6, fill: "#93a59a" }));
-  box.replaceChildren(svg("svg", {
-    viewBox: `0 0 ${width} ${height}`, height, role: "img",
-    "aria-label": `Flow from ${sources.map((s) => `${s.name}, ${s.people}`).join("; ") || "no sources"}. Roles filled: ${targets.map((t) => `${t.name}, ${t.filled} of ${t.gap}`).join("; ")}.`,
-  }, svg("defs", {}, hatch), ribbons, nodes));
-}
-
-// On a phone the ribbons have no room, so each role gets a bar instead
-function drawRoleBars(box, targets) {
-  const most = Math.max(...targets.map((t) => t.gap));
-  box.replaceChildren(...targets.map((t) => el("div.role-bar", {},
-    el("div", {}, el("span", {}, t.name), el("span", {}, `${t.filled} of ${t.gap}`)),
-    el("p", { "aria-hidden": "true" },
-      Object.entries(t.parts).filter(([, n]) => n).map(([kind, n]) => el("i", { style: `width:${(100 * n) / most}%;background:${ROUTES[kind].color}` })),
-      t.gap > t.filled ? el("i.open-fill", { style: `width:${(100 * (t.gap - t.filled)) / most}%` }) : null),
-  )));
-}
-
 // ---- What more budget would buy ----
 
-function filledAt(curve, budget) {
+export function filledAt(curve, budget) {
   let i = 0;
   while (i + 1 < curve.length && curve[i + 1].cost <= budget) i++;
   const a = curve[i], b = curve[i + 1];
@@ -189,7 +55,7 @@ function filledAt(curve, budget) {
 
 export function drawCurve(box, plan, onPick) {
   const { strategies, scenario, gaps } = plan;
-  const width = box.clientWidth, height = 300, m = { top: 34, right: 92, bottom: 34, left: 34 };
+  const width = box.clientWidth, height = 270, m = { top: 34, right: 92, bottom: 34, left: 34 };
   const all = Object.values(strategies);
   const furthest = Math.max(...all.map((s) => s.curve.at(-1).cost), 100000);
   const xMax = Math.max(Math.min(furthest, 3000000), scenario.budget) * 1.04;
@@ -230,7 +96,7 @@ export function drawCurve(box, plan, onPick) {
   for (const [i, e] of ends.entries()) e.left = ends.slice(0, i).some((o) => Math.abs(o.cy - e.cy) < 18 && o.cx - e.cx < 90 && o.cx - e.cx > 12);
   ends.sort((a, b) => a.cy - b.cy).forEach((e, i) => { if (i && !e.left && !ends[i - 1].left) e.ly = Math.max(e.ly, ends[i - 1].ly + 18); });
   for (const e of ends) {
-    parts.push(svg("circle", { cx: e.cx, cy: e.cy, r: 4.5, fill: colors[e.s.key], stroke: "var(--page)", "stroke-width": 2 }),
+    parts.push(svg("circle", { cx: e.cx, cy: e.cy, r: 4.5, fill: colors[e.s.key], stroke: "var(--sheet)", "stroke-width": 2 }),
       svg("text.halo", { x: e.cx + (e.left ? -12 : 10), y: e.ly - (e.left ? 6 : 0), "text-anchor": e.left ? "end" : "start", "dominant-baseline": "central" }, e.s.name));
   }
   const bx = x(scenario.budget);
@@ -262,7 +128,7 @@ export function drawCurve(box, plan, onPick) {
 
 // ---- What this plan depends on ----
 
-const TEST_NAMES = {
+export const TEST_NAMES = {
   leavers: "How many people leave",
   takeUp: "Accepting a new role",
   releaseCap: "People teams can spare",
@@ -271,24 +137,3 @@ const TEST_NAMES = {
   coursePerMonth: "Price of courses",
   moving: "Cost of moving site",
 };
-
-export function drawTests(box, tests, useCost) {
-  const value = (r) => (useCost ? r.cost : r.open);
-  const rows = tests
-    .map((t) => ({ ...t, size: Math.max(Math.abs(value(t.less)), Math.abs(value(t.more))) }))
-    .sort((a, b) => b.size - a.size);
-  const most = Math.max(...rows.map((r) => r.size), 1);
-  const label = (n) => (n === 0 ? "no change" : `${n > 0 ? "+" : "−"}${useCost ? short(Math.abs(n)) : Math.abs(n)}`);
-  const bar = (r, name, top) => {
-    const n = value(r), size = (Math.abs(n) / most) * 32;
-    const start = n < 0 ? 50 - size : 50;
-    return [
-      n ? el(`i.${name}`, { style: `left:${start}%;width:${size}%;top:${top}px` }) : null,
-      el("em", { style: `top:${top}px;${n < 0 ? `right:calc(${50 + size}% + 6px)` : `left:calc(${50 + size}% + 6px)`}` }, label(n)),
-    ];
-  };
-  box.replaceChildren(
-    el("div.legend", {}, el("span", {}, el("i.less"), "25% lower"), el("span", {}, el("i.moreb"), "25% higher")),
-    ...rows.map((r) => el("div.test", {}, el("span", {}, TEST_NAMES[r.key]), el("div.axis", {}, r.size ? [bar(r.less, "less", 3), bar(r.more, "moreb", 18)] : bar(r.less, "less", 10)))),
-  );
-}
