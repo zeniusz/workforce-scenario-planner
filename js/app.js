@@ -451,8 +451,7 @@ function showScenario(except) {
   set("growth", Math.round(state.growth * 100));
   set("months", state.months);
   set("budget", state.budget.toLocaleString("en-GB"));
-  $("country-names").textContent = state.countries.length > 3 ? count(state.countries.length, "country", "countries") : state.countries.map((c) => data.countries.get(c).name).join(", ");
-  $("scenario-line").textContent = `${areaName()} +${Math.round(state.growth * 100)}%, ${state.months} months, ${euros(state.budget)}`;
+  $("country-names").textContent = where();
   for (const box of $("countries").querySelectorAll("input")) box.checked = state.countries.includes(box.value);
 }
 
@@ -468,7 +467,7 @@ function connectTyped() {
   document.querySelector(".controls").addEventListener("input", (e) => { if (e.target.id !== "scenario-text") clear(); });
   $("all-countries").addEventListener("click", clear);
 
-  // On a wide screen the text box takes the place of the controls while in use
+  // The text box takes the place of the controls while in use
   const type = (on) => {
     $("controls").classList.toggle("typing", on);
     (on ? $("scenario-text") : $("type-it")).focus();
@@ -535,7 +534,7 @@ function connectTyped() {
     if (!understood && !notes.length) notes.push("Name a business, a growth rate, a time, a budget or countries.");
     else if (!changed.length && !notes.length) notes.push("That is already the scenario.");
     if (changed.length && !notes.length) notes.push("Scenario changed.");
-    status.append(notes.join(" "), changed.length ? el("button.quiet", { type: "button", onclick: () => { clear(); apply(before); ($("type-it").checkVisibility() ? $("type-it") : $("scenario-text")).focus(); } }, "Undo") : "");
+    status.append(notes.join(" "), changed.length ? el("button.quiet", { type: "button", onclick: () => { clear(); apply(before); ($("type-it")).focus(); } }, "Undo") : "");
   });
 }
 
@@ -551,12 +550,6 @@ function connectScenario() {
   });
   drawCountries();
   connectTyped();
-  // On a phone the controls stay folded until asked for
-  $("edit-scenario").addEventListener("click", () => {
-    const open = $("controls").classList.toggle("open");
-    $("edit-scenario").setAttribute("aria-expanded", open);
-    $("edit-scenario").querySelector("b").textContent = open ? "Close" : "Change";
-  });
   $("all-countries").addEventListener("click", () => {
     state.countries = countriesOf(state.area).map(([code]) => code);
     update();

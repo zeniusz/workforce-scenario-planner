@@ -19,8 +19,7 @@
     <p class="brand">Workforce Scenario Planner</p>
     <p class="example">Example company: Norrvane Group</p>
     <button type="button" class="button save-pdf">Save as PDF</button>
-  </div></div>
-  <button type="button" id="edit-scenario" aria-expanded="false" aria-controls="controls"><span id="scenario-line"></span><b>Change</b></button>
+  </div>
   <div class="controls" id="controls" role="group" aria-label="Scenario">
     <form id="say" autocomplete="off">
       <label for="scenario-text">Type a scenario</label>
@@ -28,20 +27,21 @@
       <button type="submit" id="set-scenario">Set</button>
       <button type="button" class="quiet" id="cancel-typing">Cancel</button>
     </form>
-    <label class="half">Growing business<select id="area"></select></label>
-    <label>Growth<span class="unit"><input id="growth" type="number" min="0" max="50"><i>%</i></span></label>
-    <label>Within<span class="unit"><input id="months" type="number" min="3" max="36"><i>months</i></span></label>
-    <label>Budget<span class="unit wide"><i>€</i><input id="budget" type="text" inputmode="numeric" autocomplete="off"></span></label>
-    <div class="field half"><span id="countries-label">Countries</span>
+    <div class="sentence">
+      <label><span class="sr-only">Growing business</span><select id="area"></select></label> grows
+      <label><span class="sr-only">Growth</span><span class="unit"><input id="growth" type="number" min="0" max="50"><i>%</i></span></label> in
+      <label><span class="sr-only">Months</span><span class="unit"><input id="months" type="number" min="3" max="36"><i>months</i></span></label> with
+      <label><span class="sr-only">Budget</span><span class="unit wide"><i>€</i><input id="budget" type="text" inputmode="numeric" size="9" autocomplete="off"></span></label> in
+      <span class="field"><span id="countries-label" class="sr-only">Countries</span>
       <details class="pop" id="country-box">
         <summary aria-describedby="countries-label"><span id="country-names">Loading</span></summary>
         <div class="sheet"><div id="countries" role="group" aria-labelledby="countries-label"></div>
         <button type="button" class="quiet" id="all-countries">Select all countries</button></div>
-      </details>
+      </details></span>
+      <button type="button" class="quiet" id="type-it">Type it instead</button>
     </div>
-    <button type="button" class="quiet" id="type-it">Type it instead</button>
     <p id="say-status" role="status"></p>
-  </div>
+  </div></div>
   <nav aria-label="Results">
     <ul>
       <li><a href="#view=shortfall" data-view="shortfall">Missing people</a></li>
@@ -69,7 +69,7 @@
       <section class="view" id="view-options" aria-labelledby="options-title" hidden>
         <h1 id="options-title" tabindex="-1">What is the best way to fill the roles?</h1>
         <div class="cols"><div>
-        <h2 id="ways-title">Choose an option</h2>
+        <h2 id="ways-title" class="sr-only">Choose an option</h2>
         <div class="legend" id="legend"></div>
         <div class="scroll" id="ways" role="radiogroup" aria-labelledby="ways-title"></div>
         </div><div>

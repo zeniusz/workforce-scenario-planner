@@ -24,7 +24,7 @@ Hiring for every role is the easy answer, but often not the best one. People who
 
 ## What it does
 
-Set the business area, growth, time, budget and countries at the top. Every view updates at once.
+The scenario at the top is one sentence: "Automation grows 15% in 24 months with €500,000 in Austria, Germany and the United States". Change any part and every view updates at once.
 
 - **Missing people:** the gap for each job, and who will need a new role in the same countries.
 - **Options:** hiring only, retraining only and a combination, side by side. Click the chart to try another budget.
@@ -111,7 +111,7 @@ All test texts were written by the same author as the skill list, so real ones c
 
 - **Data:** a script creates 7,500 people in 691 teams, 150 sites and 40 countries, with 48 jobs and 73 skills.
 - **Planner:** minimum-cost flow compares possible hires, moves and retraining together. It fills as many roles as the budget allows, at the lowest cost.
-- **Design:** headings give the answer, details stay closed until you open them, and the plan looks like a production schedule. Green is move, blue is retrain, orange is hire, checked for colour blindness and always with a text label.
+- **Design:** the scenario reads as a sentence, headings give the answer, details stay closed until you open them, and the plan looks like a production schedule. Green is move, blue is retrain, orange is hire, checked for colour blindness and always with a text label.
 
 ```
 index.html          the page

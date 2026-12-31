@@ -25,13 +25,6 @@ def open_step(page, name):
 def start(page, address):
     page.goto(address)
     page.wait_for_selector("#countries label", state="attached")
-    open_controls(page)
-
-
-def open_controls(page):
-    """On a phone they are folded until asked for."""
-    if page.locator("#edit-scenario").is_visible() and not page.locator("#growth").is_visible():
-        page.click("#edit-scenario")
 
 
 def short_by(page):
@@ -71,7 +64,6 @@ def check_scenario(page, url):
     assert "filled for" in before
     page.reload()
     page.wait_for_selector("#countries label", state="attached")
-    open_controls(page)
     assert page.inner_text("#plan-title") == before
 
     # Every area works, each table adds up and each plan stays within budget
@@ -95,7 +87,7 @@ def check_keyboard(page, url):
     page.keyboard.press("Enter")
     page.focus("#countries input[value=US]")
     page.keyboard.press("Space")
-    assert page.inner_text("#country-names") == "Austria, Germany"
+    assert page.inner_text("#country-names") == "Austria and Germany"
     for code in ("AT", "DE"):
         page.locator(f"#countries input[value={code}]").click()
     assert page.locator("#countries input:checked").count() == 1
@@ -107,7 +99,6 @@ def check_keyboard(page, url):
     start(page, url + "#area=automation&in=AT-DE-US")
     page.reload()
     page.wait_for_selector("#countries label", state="attached")
-    open_controls(page)
     for name in ("options", "plan"):
         page.focus(f".top nav a[data-view={name}]")
         page.keyboard.press("Enter")
