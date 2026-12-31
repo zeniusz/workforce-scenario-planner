@@ -132,3 +132,7 @@ python tests/eval_skills.py
 - `js/app.js`, `js/charts.js`, `js/report.js`: screens, charts and PDF
 - `pipeline/`: creates the fictional data
 - `tests/`: all checks
+
+## Design polish
+
+- Table headers stay on one line.
